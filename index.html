@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261226-01-christmas-team"><meta name="otpd-note" content="右側聖誕小隊加入紅髮警員，五人一起探頭打招呼。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261227-01-roster"><meta name="otpd-note" content="在職名冊新增獨立網站，兩邊共用同一份警員資料。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -2576,7 +2576,7 @@ function client(){return authAPI()?.getClient?.()||null}
 function resetPrivate(){st.caseMigration=false;ctLive=ctNewSession();if(examSession)closeModal();st.editMode=false;st.inspect=null;st.mediaUrls={};st.data=initialData();st.user=null;st.member=null;st.admin=false;st.authorized=false;st.ready=false;st.version=0;st.dirty=false;st.members=[];st.historyVersions=[];}
 function markDirty(what){if(!canEdit())return;st.dirty=true;if(what){st.data.history=L(st.data.history);st.data.history.unshift({at:new Date().toISOString(),what});st.data.history=st.data.history.slice(0,100)}renderHeader()}
 function hasData(){return L(st.data.officers).length+L(st.data.policies).length+L(st.data.sop).length+L(st.data.codes).length>0}
-function navigate(tab){if(tab==='cadets'&&st.tab!==tab){ctUI.open.clear();ctUI.started=false}if(!navOrder().includes(tab))tab=navOrder()[0]||'dashboard';if(!routing)routes.write(false,tab);st.inspect=null;st.tab=tab;st.search='';st.filter='all';st.sub='all';render();$('otp-portal').scrollTo({top:0,behavior:'instant'})}
+function navigate(tab){if(tab==='cadets'&&st.tab!==tab){ctUI.open.clear();ctUI.started=false}if(!navOrder().includes(tab))tab=navOrder()[0]||'dashboard';if(!routing)routes.write(false,tab);st.inspect=null;st.tab=tab;st.search='';st.filter='all';st.sub='all';render();if(tab==='roster')pollUpdates();$('otp-portal').scrollTo({top:0,behavior:'instant'})}
 function prepareDOM(){if($('otp-portal'))return;const b=document.createElement('button');b.className='otp-launch';b.type='button';b.setAttribute('data-otp-launch','');b.innerHTML='<span aria-hidden="true">←</span> 警務資料中心';document.body.appendChild(b);const root=document.createElement('section');root.id='otp-portal';root.setAttribute('data-theme',st.theme);root.setAttribute('aria-label','Old Town Police 警務資料中心');root.innerHTML='<div id="otp-container"></div><a id="desk-training" class="desk-switch" href="?from=dashboard#training" target="_blank" rel="noopener" aria-label="在新分頁開啟系統教學">系統教學 <span aria-hidden="true">↗</span></a><div id="otp-modals" class="otp-moverlay"></div><div id="otp-toast" class="otp-status-bubble" role="status"></div><input type="file" id="otp-private-file" accept="application/json,.json" hidden /><input type="file" id="otp-block-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden /><input type="file" id="otp-rank-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden />';document.body.appendChild(root);b.addEventListener('click',()=>{const back=document.querySelector('#topbar .pd-return');if(back)back.click();else location.hash=routes.path(false,new URLSearchParams(location.search).get('from')||'dashboard')});root.addEventListener('click',onClick);root.addEventListener('dragstart',onLayoutDragStart);root.addEventListener('dragover',onLayoutDragOver);root.addEventListener('drop',onLayoutDrop);root.addEventListener('dragend',()=>draggingLayout='');root.addEventListener('input',onInput);root.addEventListener('change',onChange);root.addEventListener('submit',onSubmit);root.addEventListener('paste',onPortalPaste);$('otp-private-file').addEventListener('change',importPrivate);$('otp-block-image').addEventListener('change',e=>uploadBlockImage(e.target.files?.[0]).finally(()=>e.target.value=''));$('otp-rank-image').addEventListener('change',e=>uploadRankImage(e.target.files?.[0]).finally(()=>e.target.value=''));document.addEventListener('keydown',e=>{if(!$('universalScan').open&&e.key==='Escape'&&st.open&&$('otp-modals').classList.contains('show'))closeModal()});window.addEventListener('otpd-auth-changed',()=>{if(st.open)openPortal(true)});window.addEventListener('beforeunload',e=>{if(st.open&&st.dirty){e.preventDefault();e.returnValue=''}})}
 async function openPortal(fromLogin=false){prepareDOM();st.open=true;$('otp-portal').classList.add('otp-open');document.body.classList.add('otp-locked-scroll');st.loading=true;render();await authenticate();restorePortalItem();}
 function closePortal(){if(st.dirty&&!confirm('警務資料有尚未儲存的修改，確定離開？')){routes.write(false,st.tab,'',true);return;}st.open=false;$('otp-portal').classList.remove('otp-open');document.body.classList.remove('otp-locked-scroll');closeModal();}
@@ -3061,6 +3061,25 @@ function paintUpdates(){
  box.innerHTML=html;box._html=html;
  if(more&&box.querySelector('details'))box.querySelector('details').open=true;
 }
+// Refresh only an idle, read-only roster. Never replace an open form or a local draft.
+async function refreshSharedRoster(version){
+ const idle=()=>st.open&&st.ready&&st.tab==='roster'&&!document.hidden&&!st.dirty&&!st.editMode&&!st.loading&&!ctLive.pending.size&&!document.querySelector('dialog[open],#otp-modals.show,#pd-release');
+ if(!idle()||Number(version)<=Number(st.version)||!version)return;
+ const before=st.data;
+ try{
+  const {data:row,error}=await client().from('police_portal_data').select('data,version,updated_at').eq('id','main').single();
+  if(error||!row||!Array.isArray(row.data?.officers)||Number(row.version)<=Number(st.version)||st.data!==before||!idle())return;
+  const refreshImages=JSON.stringify(before.portalUi?.rankImages)!==JSON.stringify(row.data.portalUi?.rankImages);
+  const focused=document.activeElement,query=focused?.closest?.('#otp-main .otp-searchbar')&&focused.tagName==='INPUT'?[focused.selectionStart,focused.selectionEnd]:null;
+  const cadets=normalizeTrainees(row.data),cases=csInit(row.data);
+  Object.assign(st,{data:row.data,version:row.version,updatedAt:row.updated_at,cadetMigration:cadets,caseMigration:cases});
+  rememberPortal(row);renderHeader();renderContent();
+  if(query){const input=document.querySelector('#otp-main .otp-searchbar input');input?.focus({preventScroll:true});input?.setSelectionRange(...query)}
+  if(refreshImages)signPortalImages();
+  window.dispatchEvent(new CustomEvent('pd-save-complete',{detail:{type:'portal',value:Number(row.version)}}));
+ }catch{ /* The existing version notice remains available if the read failed. */ }
+}
+window.addEventListener('storage',event=>{if(event.key==='otpd-roster-version')pollUpdates()});
 async function pollUpdates(){
  if(document.hidden||feed.busy||!client())return;
  const dashboardOpen=st.ready&&st.open&&st.tab==='dashboard';
@@ -3073,6 +3092,7 @@ async function pollUpdates(){
    read('otpd_daily_clip','updated_at,title,visible',1)
   ]);
   feed.failed=[pd,guide,clip].some(r=>r.status==='rejected');
+  if(pd.value)await refreshSharedRoster(pd.value.version);
   window.dispatchEvent(new CustomEvent('pd-versions',{detail:{
    portal:pd.value?Number(pd.value.version):undefined,
    guide:Date.parse(guide.value?.updated_at),
@@ -3822,7 +3842,7 @@ function roster(){
   const controls=canEdit()?`${btn('roster-move','↑','small',`data-id="${attr(o.id)}" data-dir="-1" title="在同階級內上移" ${!canMove||pos.i===0?'disabled':''}`)}${btn('roster-move','↓','small',`data-id="${attr(o.id)}" data-dir="1" title="在同階級內下移" ${!canMove||pos.i===pos.len-1?'disabled':''}`)}${btn('edit-officer','✎ 編輯','small',`data-id="${attr(o.id)}"`)}`:btn('profile','檔案','small',`data-id="${attr(o.id)}"`);
   return sep+`<tr class="otp-officer-row" data-field-row="${attr(o.id)}"><td><button class="otp-link" data-otp="profile" data-id="${attr(o.id)}">${E(o.name)}</button></td><td><b>${E(o.number||'—')}</b></td><td>${E(o.rank||'未設定')}</td><td class="otp-insignia-cell">${rankIconHTML(rank)}</td><td>${o.hsiu?'<span class="otp-tag">✓ 合格</span>':'—'}</td><td>${o.asd?'<span class="otp-tag">✓ 合格</span>':'—'}</td><td>${E(o.discord||'—')}</td><td><div class="otp-roster-rowtools">${controls}</div></td></tr>`;
  }).join('');
- return title('在職警員名冊','依階級自動分組，總警監預設在最上方；可移動整個階級或同階級警員。警銜圖片設定一次，同階級警員共用。',canEdit()?btn('add-officer','＋ 新增警員','primary'):'')
+ return title('在職警員名冊','依階級自動分組，總警監預設在最上方；可移動整個階級或同階級警員。警銜圖片設定一次，同階級警員共用。','<a class="otp-btn small" href="./roster/" target="_blank" rel="noopener">獨立名冊 ↗</a>'+(canEdit()?btn('add-officer','＋ 新增警員','primary'):''))
  +searchTools('搜尋姓名、警編、階級、Discord…',true,[['all','全部警員'],['HSIU','HSIU 資格'],['ASD','ASD 資格'],...rankOpts.map(r=>[r,r])])
  +modeTools+`<div class="otp-tablewrap otp-roster-tablewrap"><table class="otp-table otp-roster-table"><thead><tr><th>警員 / 姓名</th><th>警編</th><th>職位</th><th>警銜</th><th>HSIU</th><th>ASD</th><th>Discord</th><th>${canEdit()?'編輯 / 同階級移動':'操作'}</th></tr></thead><tbody>${listHtml}</tbody></table></div>`
  +(rows.length?'':empty('沒有符合條件的警員'))

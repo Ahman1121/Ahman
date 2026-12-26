@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>在職名冊｜Old Town Police · Ahman</title>
+<meta name="theme-color" content="#0c2744"><meta name="robots" content="noindex, noarchive">
+<style>
+*{box-sizing:border-box}body,h1,h2,p,dl,dd{margin:0}body{background:#f1f4f8;color:#162d46;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;--line:#dfe6ee;--blue:#154982;--muted:#57718c;--subtle:#f1f5fa;--shadow:0 2px 5px #102d4f06}
+button,a,input,select,textarea{font:inherit}button,a,select{cursor:pointer}button,a{color:inherit;font-weight:600;text-decoration:none}button{background:none;border:0;padding:0}button:disabled{opacity:.45;cursor:default}input,textarea,select{color:#172e45;background:white;border:1px solid #cdd8e4;padding:9px 12px;border-radius:7px;min-width:0;width:100%}textarea{resize:vertical}input::placeholder{color:#73859a}input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}:focus-visible{outline:3px solid #66a9ee;outline-offset:2px}[hidden]{display:none!important}svg{display:block;flex:none}.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wrap{width:min(1220px,93%);margin:auto}.flex,.btn,.act,.brand,.rankname,.mark,.hrow,.search,.tabs,.home{display:flex;align-items:center;gap:9px}.hrow{justify-content:space-between}.act{flex-wrap:wrap;gap:6px}.btn{justify-content:center;display:inline-flex;min-height:39px;padding:7px 14px;border:1px solid #cfdbe7;border-radius:8px;background:#fff;font-size:14px;white-space:nowrap;color:#254262}.btn:hover:not(:disabled),.iconbtn:hover:not(:disabled){background:#eef4fb;color:#0c417b}.btn.solid{background:var(--blue);color:white;border-color:transparent}.btn.solid:hover:not(:disabled){background:#103761;color:#fff}.btn.red{color:#af3142;border-color:#f0c8c8}.iconbtn{display:inline-grid;place-items:center;border-radius:7px;width:32px;height:32px;color:#4a6889}.muted,small{font-size:13px;color:var(--muted)}.small{font-size:13px;min-height:31px;padding:4px 10px;gap:5px;border-radius:6px}.small .ico{width:15px;height:15px}
+header{position:relative;isolation:isolate;background:linear-gradient(115deg,#0a223d,#143c65);color:#fff}.map{position:absolute;inset:0 0 0 auto;z-index:-1;height:100%;width:68%;mask-image:linear-gradient(90deg,transparent,black 32%);opacity:.34}.mast{border-bottom:1px solid #ffffff24;min-height:68px;padding:11px 0}.brand{gap:11px;font-size:15px;font-weight:720;letter-spacing:1.8px}.brand svg{height:40px;width:35px}.brand span{display:block;font-size:10px;font-weight:600;letter-spacing:2.9px;color:#d4dfeb}.home{font-size:13px;color:#e0eaf4;gap:5px}.home:hover{color:#f5d39a}.home svg{width:15px}.mast .btn{color:#fff;background:#ffffff0d;border-color:#ffffff4a;min-height:35px;padding:6px 12px}.mast .btn:hover:not(:disabled){color:#fff;background:#ffffff21}.mast .btn.editing{background:#f3d89d;color:#142e49}.mast .flex{gap:19px}#auth{justify-content:end}.intro{padding:26px 0 29px}.eyebrow{color:#eac786;font-size:11px;font-weight:650;letter-spacing:2.2px;display:flex;align-items:center;gap:9px}.eyebrow:before{content:"";width:23px;height:2px;background:#ecc98d}h1{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:.08em;margin-top:3px;line-height:1.35}.stats{display:flex}.stat{padding:0 32px;border-left:1px solid #ffffff36;display:grid;gap:4px;font-size:13px;color:#d9e6f6;letter-spacing:.04em;justify-items:center}.stat:first-child{border:none}.stat:last-child{padding-right:10px}.stat b{font-size:30px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:white}
+main{padding:22px 0 56px}.layout{display:grid;grid-template-columns:238px minmax(0,1fr);align-items:start;gap:20px}.panel{border-radius:13px;box-shadow:var(--shadow);background:white;border:1px solid var(--line)}aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:17px 12px 12px}h2{font-size:16px;font-weight:700;letter-spacing:.025em}.panel h2{padding:1px 7px 14px;gap:9px}.ranks{display:grid;gap:4px}.ranks button{font-weight:550;width:100%;padding:10px;color:#36516c;border-radius:8px;text-align:left;font-size:14px;min-height:44px}.ranks button:hover{background:#f1f6fb}.ranks button[aria-pressed=true]{color:white;background:#164575}.ranks button small{font-size:12px;line-height:21px;background:#edf2f7;color:#485f7b;min-width:25px;text-align:center;border-radius:6px;padding:0 5px;flex:none;font-variant-numeric:tabular-nums}.ranks button[aria-pressed=true] small{background:#ffffff28;color:#fff}.ranks .rankname{overflow-wrap:anywhere}.ranks .ico{width:19px;height:19px}.insignia{object-fit:contain;display:block;width:31px;height:28px}.ranks .insignia,.placeholder{width:21px;height:21px;flex:none}.placeholder{display:grid;place-items:center;opacity:.62}.ranks button[aria-pressed=true] .insignia{filter:drop-shadow(0 0 1px white)}.meta{padding:0 0 10px;min-height:36px;font-size:13px;color:var(--muted)}.meta b{color:#2e4c6d}.meta .flex{gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#9aa7b5}.ok{background:#20957c}.warn{background:#d68823}.meta .iconbtn{width:26px;height:26px}.meta .ico{width:15px;height:15px}
+.tools{padding:14px 16px;gap:14px}.search{position:relative;flex:1;min-width:140px;max-width:490px}.search svg{position:absolute;left:13px;color:#69839b}.search input{padding:9px 12px 9px 40px;height:40px;font-size:14px;border-color:var(--line);background:#f7f9fc}.tabs{padding:3px;gap:1px;background:#edf2f7;border-radius:9px}.tabs button{padding:6px 16px;border-radius:6px;font-size:14px;color:#516780;min-height:34px}.tabs button[aria-pressed=true]{color:#113f72;background:#fff;box-shadow:0 1px 4px #10274822}.tabs button:hover{color:var(--blue)}#mobileRank{display:none}.directory{overflow:hidden}.row{display:grid;grid-template-columns:10% 25% 13% 13% minmax(0,1fr) 79px;align-items:center;padding:0 20px;min-height:54px;border-bottom:1px solid #ebeff4;column-gap:5px}.row.edit{grid-template-columns:9% 22% 12% 12% minmax(0,1fr) 133px}.colhead{color:#5b7088;font-size:13px;font-weight:600;min-height:38px;border-top:1px solid var(--line);background:#fbfcfd}.row>:last-child{justify-self:end}.row:not(.colhead):hover{background:#f7faff}.number{font:600 14px/1.4 ui-monospace,Consolas,monospace;color:#28537c;letter-spacing:.045em}.officer{text-align:left;overflow-wrap:anywhere;justify-self:start;padding:10px 0}.officer:hover{color:#1965b0;text-decoration:underline}.discord{color:#4c647b;font-size:14px;overflow-wrap:anywhere;padding:8px 0}.qual{justify-self:start;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:23px;padding:0 7px;color:#106f5d;background:#e2f5ee;border-radius:5px}.qual .ico{width:14px;height:14px;stroke-width:2.6}.dash{color:#899caf}.dash.center{padding-left:14px}.group{background:#e7eef7;color:#123e6a;padding:9px 18px;gap:10px;min-height:48px}.group .rankname{font-weight:700;flex-wrap:wrap;gap:7px;overflow-wrap:anywhere}.group .rankname:before{content:"";display:block;height:17px;width:3px;background:#346799;border-radius:4px;margin-right:3px}.group .en{font-size:13px;font-weight:500;color:#47678b}.group small{font-weight:500;font-size:12px;margin-left:5px}.group .act{justify-content:flex-end;gap:3px;flex-shrink:0}.group .iconbtn{width:28px;height:28px}.tools2{padding:11px 16px;border-top:1px solid var(--line);background:#f8fbff;flex-wrap:wrap}.row .act{gap:2px;flex-wrap:nowrap}.row .small{margin-left:4px}.empty{padding:42px 15px;text-align:center;color:#536d86}.empty .btn{margin-top:16px}.notice{background:#fff8e7;color:#88550e;padding:12px 16px;border:1px solid #ecdbb2;border-radius:9px;margin-bottom:14px}.footer{font-size:12px;letter-spacing:1px;color:#6b8097;padding:19px 0;text-align:center}.mobile-only{display:none}
+body:has(dialog[open]){overflow:hidden}dialog{padding:0;border:none;border-radius:15px;width:min(570px,94vw);max-width:none;max-height:92dvh;color:#162d46;box-shadow:0 24px 90px #001b3955}dialog::backdrop{background:#061d386b;backdrop-filter:blur(3px)}dialog[open]{display:flex;flex-direction:column}#form{display:flex;flex-direction:column;min-height:0;max-height:92dvh}#form h2{font-size:20px}.modalhead{padding:15px 22px;border-bottom:1px solid var(--line)}.fields{overflow:auto;padding:20px 23px;display:grid;gap:15px;font-size:14px;overscroll-behavior:contain}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fields label{display:grid;gap:5px;font-weight:600}.fields input,.fields select,.fields textarea{font-weight:400}.fields label.flex{display:flex;gap:5px}.fields .flex{flex-wrap:wrap}.fields details{padding:10px 12px;background:#f3f7fc;border-radius:8px}.fields summary{cursor:pointer;font-weight:600;color:var(--blue)}.fields details>*+*{margin-top:10px}.modalfoot{padding:15px 22px;justify-content:end;border-top:1px solid var(--line);flex-wrap:wrap}.modalfoot .red{margin-right:auto}.error{color:#a92c36;font-size:14px;background:#fff2f2;padding:12px 22px}.profile{background:#eef4fb;padding:18px;border-radius:9px;overflow-wrap:anywhere}.profile b{font-size:21px}.profile .insignia{height:46px;width:52px}.profile .number{font-size:17px}.details{gap:18px 14px}.details dt{color:var(--muted);font-size:13px}.details dd{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}.span2{grid-column:span 2}.filebox{padding:15px;border:1px dashed #a8bed5;background:#f3f7fc;border-radius:8px}.filebox img{max-width:100%;height:72px;object-fit:contain;margin:auto}.reveal{position:relative}.reveal input{padding-right:65px}.reveal button{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--blue);padding:5px}.link{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.link:hover{color:#206cb3}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:93%;width:max-content;box-shadow:0 3px 17px #142f4928;color:white;background:#0b3559;padding:12px 20px;border-radius:10px;z-index:15;font-size:14px}
+@media(max-width:1020px){.layout{grid-template-columns:193px minmax(0,1fr);gap:12px}.stat{padding:0 24px}.row,.row.edit{font-size:14px;padding:0 13px}.row.edit{grid-template-columns:10% minmax(0,1fr) 13% 13% 128px}.edit .discord{display:none}.group{padding:8px 12px}.group .rankname{gap:5px}.group .en{display:none}.tabs button{padding-inline:12px}}
+@media(max-width:840px){aside{display:none}.layout{display:block}#mobileRank{display:block;font-size:14px;width:auto;max-width:160px;height:40px}.tools{gap:8px;padding:12px}.mast .flex{gap:12px}.brand{font-size:13px}.stat{padding:0 18px}}
+@media(max-width:680px){.mast{min-height:59px}.wrap{width:94%}.brand{font-size:12px;gap:7px;letter-spacing:1.4px}.brand span{font-size:9px;letter-spacing:1.85px}.brand svg{width:27px;height:33px}.home{display:none}.mast .btn{font-size:13px;padding:5px 9px;gap:4px}.mast .ico{width:15px}.intro{padding:18px 0 21px;gap:4px}.eyebrow{font-size:9px;letter-spacing:1.1px;gap:5px}.eyebrow:before{width:12px}.stat{padding:0 11px;gap:3px;letter-spacing:0;font-size:11px}.stat b{font-size:23px}.stat:last-child{padding-right:2px}main{padding-top:13px}.meta{font-size:12px}.meta .flex{gap:5px}.tools{flex-wrap:wrap}.search{max-width:none;flex:1 0 100%}.tabs{flex:1}.tabs button{flex:1;padding:5px}.search input,#mobileRank,.fields :is(input,textarea,select){font-size:16px}#mobileRank{max-width:44%;padding:6px 9px}.colhead{display:none}.group{flex-wrap:wrap;gap:5px}.group .act{margin-left:auto}.group .en{display:inline}.group .rankname{font-size:14px}.group .insignia{width:27px;height:23px}.row:not(.colhead),.row.edit:not(.colhead){grid-template-columns:47px minmax(0,1fr) auto;gap:1px 8px;padding:10px 13px}.officer,.discord{padding:0}.row .number{grid-column:1;grid-row:1}.row .officer{grid-column:2;grid-row:1}.row .act{grid-column:3;grid-row:1/4;align-self:center}.row .discord{grid-column:1/3;grid-row:2;font-size:12px}.row .discord.dash,.row .dash.center{display:none}.row .qual{grid-row:3;grid-column:1/3;line-height:19px;font-size:11px;padding:0 5px;margin-top:3px}.row .qual+.qual{margin-left:66px}.row .qual .ico{width:12px}.mobile-only{display:inline}.row .qual .desktop-only{display:none}.row .act .iconbtn{width:29px;height:34px}.row .small{font-size:13px;padding:5px 9px}.row .small .ico{display:none}.modalhead,.modalfoot{padding:12px 15px}.fields{padding:15px}.modalfoot{gap:5px}.modalfoot .btn{padding:7px 10px}.tools2 .act{flex:1}.meta b{margin-left:0}}
+@media(max-width:400px){.stat{padding:0 7px}.intro .eyebrow{letter-spacing:.6px}.eyebrow:before{display:none}.mast .btn{padding:5px 7px}.mast .flex{gap:6px}.mast .btn .ico{display:none}.brand{letter-spacing:1px}.brand span{letter-spacing:1.3px}.stats .stat{font-size:10px}.tabs button{font-size:13px}.mast .act{gap:4px}.group .en{display:none}.edit .act{grid-column:2/4;grid-row:3;justify-self:end}.row.edit .qual{grid-row:4}.row.edit .officer{grid-column:2/4}.fields .pair:not(.details){grid-template-columns:1fr}.fields .pair.checks{grid-template-columns:1fr 1fr}.meta .desktop-only{display:none}}
+@media print{button:not(.officer),aside,.tools,.tools2,.meta,.home,.toast,.map,.notice{display:none!important}.layout{display:block}.row{break-inside:avoid}.group{break-after:avoid}header{background:white;color:#112c4b}.stats,.eyebrow,.brand span{display:none}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2m0-16a3.5 3.5 0 0 1 0 7m2 3c3 1 4 3 4 6"/></symbol>
+<symbol id="rank" viewBox="0 0 24 24"><path d="m3 12 9-6 9 6M3 18l9-6 9 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.2 6M20 4v6h-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m7-7-7 7-7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15Z"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<header>
+<svg class="map" viewBox="0 0 920 235" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<pattern id="streets" width="151" height="118" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+<path fill="none" stroke="#87b2cf" opacity=".4" stroke-width=".8" d="M0 0H151V118H0ZM1 38H99M1 79H150M35 0V79M78 0V38M99 0V118M121 79V118M55 79V118M99 54H151M118 0V54M0 88H55"/>
+<path d="M38 3h36v31H38zm65 80h14v30h-14zM4 42h26v32H4z" opacity=".1" fill="#7493b5"/>
+</pattern></defs>
+<path fill="url(#streets)" d="M0 0H920V235H0z"/>
+<g stroke="#9fc3df" fill="none" opacity=".42"><path stroke-width="3" d="M48 236Q211 63 392 90T674 48Q796-19 932 36M394 0L429 69Q469 133 431 239M616 235L718 6M767 -10L874 235"/><path d="M48 248Q211 75 392 101T674 59Q796-8 932 47M510 234L701 0M44 56L551 204M389 0L422 68Q461 132 424 237M305 250L398 132Q420 105 429 138T471 109"/></g>
+<g transform="translate(429 95)" fill="none" stroke="#ffd381"><circle r="22" opacity=".4"/><circle r="9"/><circle r="3" fill="#ffe7ac"/></g>
+</svg>
+<div class="wrap">
+<div class="mast hrow">
+<div class="brand">
+<svg viewBox="0 0 48 54" aria-hidden="true"><path fill="#e9c988" d="m24 1 21 7v18q-1 16-21 27Q4 42 3 26V8z"/><path fill="#12345a" d="m24 4 18 6v16q-1 14-18 24Q7 40 6 26V10z"/><path fill="#f4d492" d="m24 10 4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z"/><path stroke="#e7c88d" fill="none" d="m15 38 9 6 9-6"/></svg>
+<div>OLD TOWN<span>POLICE DEPARTMENT</span></div>
+</div>
+<div class="flex"><a class="home" href="../#pd/roster" target="_blank" rel="noopener">警務資料中心<svg class="ico"><use href="#arrow"/></svg></a><div id="auth" class="act"></div></div>
+</div>
+<div class="intro hrow">
+<div><div class="eyebrow">PERSONNEL ROSTER</div><h1>在職名冊</h1></div>
+<div class="stats"><div class="stat"><b id="total">—</b>在職警員</div><div class="stat"><b id="hsiu">—</b>HSIU 合格</div><div class="stat"><b id="asd">—</b>ASD 合格</div></div>
+</div></div></header>
+<main class="wrap">
+<div class="meta hrow"><span class="flex"><i class="dot" id="dot"></i><span id="status" role="status">正在讀取名冊…</span><button class="iconbtn" data-go="sync" aria-label="同步最新資料" title="同步最新資料"><svg class="ico"><use href="#refresh"/></svg></button></span><span id="count" aria-live="polite"></span></div>
+<div id="notice" role="alert" class="notice" hidden></div>
+<div class="layout">
+<aside class="panel"><h2 class="flex"><svg class="ico"><use href="#rank"/></svg>依階級篩選</h2><nav id="ranks" class="ranks" aria-label="階級"></nav></aside>
+<section class="panel directory" aria-label="在職警員">
+<div class="tools hrow">
+<div class="search"><svg class="ico"><use href="#search"/></svg><input id="query" aria-label="搜尋姓名、警編、階級或 Discord" type="search" placeholder="搜尋姓名、警編、階級或 Discord" autocomplete="off"></div>
+<select id="mobileRank" aria-label="階級"><option value="">所有階級</option></select>
+<div id="qual" class="tabs" role="group" aria-label="資格篩選"><button data-go="qual" data-key="all" aria-pressed="true">全部</button><button data-go="qual" data-key="hsiu" aria-pressed="false">HSIU</button><button data-go="qual" data-key="asd" aria-pressed="false">ASD</button></div>
+</div>
+<div id="edits" hidden></div>
+<div id="records"><div class="empty">正在載入在職警員…</div></div>
+</section>
+</div>
+<footer class="footer">OLD TOWN POLICE &nbsp; / &nbsp; AHMAN</footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"><form id="form">
+<div class="modalhead hrow"><h2 id="heading"></h2><button class="iconbtn" type="button" data-go="close" aria-label="關閉"><svg class="ico"><use href="#close"/></svg></button></div>
+<div class="fields" id="fields"></div><div role="alert" class="error" id="error" hidden></div>
+<div class="modalfoot flex" id="foot"></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const CLOUD_URL='https://dkoaaukxjxkqykiphufd.supabase.co';
+const CLOUD_KEY='sb_publishable_YMuQXqZi8pxJvTIVyxJgUQ_Gpji8DCd';
+const teamLogin='otpd-edit-7d924bc1@example.com';
+const $=id=>document.getElementById(id), list=v=>Array.isArray(v)?v:[], str=v=>String(v??'');
+const esc=v=>str(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=name=>'<svg class="ico" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const btn=(go,label,key='',cls='',more='')=>`<button type="button" class="btn ${cls}" data-go="${go}" data-key="${esc(key)}" ${more}>${label}</button>`;
+const move=(type,key,dir,disabled,label)=>`<button type="button" data-go="${type}" data-key="${esc(key)}" data-dir="${dir}" class="iconbtn" title="${esc(label)}" aria-label="${esc(label)}" ${disabled?'disabled':''}>${ico(dir>0?'down':'up')}</button>`;
+const fold=v=>str(v).normalize('NFKC').toLocaleLowerCase('zh-TW').trim();
+const safeDate=s=>!s||!Number.isFinite(Date.parse(s))?'—':new Date(s).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+const defaultRanks=['總警監 Chief of Police','副總警監 Deputy Chief','警監 Captain','警督 Lieutenant','警長 Sergeant','三級警員 Police Officer III','二級警員 Police Officer II','一級警員 Police Officer I','實習警員 Cadet'];
+const S={data:null,version:0,user:'',admin:false,edit:false,rank:'',qual:'all',images:new Map(),busy:false,loading:false,refreshPending:false};
+let db,timer,formAction,hasChanges=false,loginEpoch=0,loadEpoch=0,imageEpoch=0,activeFile,formType='';
+const edit=()=>S.admin&&S.edit&&!!S.data;
+const authError='請先使用有管理員權限的帳號登入。';
+const fail=text=>{const err=new Error(text);err.forUser=true;throw err};
+function showError(text){$('error').hidden=!text;$('error').textContent=text||''}
+function alertBar(text){$('notice').hidden=!text;$('notice').textContent=text||''}
+function say(text){clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3800)}
+function status(text,cls='ok'){$('status').textContent=text;$('dot').className='dot '+cls}
+function synced(){status('已同步 · '+new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));alertBar('')}
+function canonical(s){
+ const label=str(s).trim();
+ return /單人\s*實習|solo[\s_-]*cadet/i.test(label.normalize('NFKC'))||/^(?:實習(?:警員)?\s*(?:[(\/／（-]?\s*cadet[)）]?)?|cadet)$/i.test(label)?'實習警員 Cadet':label||'未設定'
+}
+function ranks(data){
+ const defaults=list(data.rankNames).length?data.rankNames:defaultRanks;
+ const all=Array.from(new Set([...defaults,...data.officers.map(o=>o.rank),'實習警員 Cadet'].map(canonical))).filter(r=>r!=='未設定');
+ const saved=list(data.portalUi?.rankOrder).map(canonical).filter(v=>all.includes(v));
+ return [...new Set([...saved,...all.filter(x=>/總警監/.test(x)&&!/副/.test(x)),...all.filter(x=>/副(?:總)?警監/.test(x)),...all]),'未設定']
+}
+function sorted(data){
+ const order=ranks(data),ui=data.portalUi;
+ const custom=new Map((ui?.rosterSortMode==='manual'?list(ui.rosterOrder):[]).map((id,i)=>[str(id),i]));
+ const pos=o=>custom.get(str(o.id))??Number.MAX_SAFE_INTEGER;
+ const num=o=>str(o.number).trim()?Number(o.number):Infinity;
+ return data.officers.slice().sort((a,b)=>order.indexOf(canonical(a.rank))-order.indexOf(canonical(b.rank))||pos(a)-pos(b)||num(a)-num(b)||str(a.name).localeCompare(str(b.name),'zh-Hant'));
+}
+function find(data,key){return data.officers.find(o=>str(o.id)===str(key))}
+function visibleRanks(data){const set=new Set(data.officers.map(o=>canonical(o.rank)));return ranks(data).filter(k=>set.has(k))}
+function validate(d,o){
+ if(!o.name.trim())fail('請填寫警員姓名。');
+ if(!o.rank)fail('請選擇階級。');
+ if(!o.number)return;
+ if(!/^\d{3}$/.test(o.number))fail('警編請填入 3 位數字，尚未核發可留空。');
+ const range=/cadet|實習/i.test(o.rank)?d.meta?.cadetNumberRange:d.meta?.regularNumberRange;
+ if(list(range).length===2&&(+o.number<+range[0]||+o.number>+range[1]))fail('此階級的警編範圍為 '+range.join('–')+'，請確認階級和警編。');
+ if(d.officers.some(x=>str(x.id)!==str(o.id)&&x.number&&Number(x.number)===Number(o.number)))fail('警編已由其他在職警員使用，請重新確認。');
+}
+function shift(d,key,dir,group){
+ const ui=d.portalUi??={};
+ if(group){
+  const all=ranks(d).filter(r=>r!=='未設定'),visible=visibleRanks(d).filter(r=>r!=='未設定');
+  const i=visible.indexOf(key),j=i+dir;
+  if(i<0||!visible[j])fail('無法移動此階級。');
+  [visible[i],visible[j]]=[visible[j],visible[i]];
+  ui.rankOrder=[...visible,...all.filter(r=>!visible.includes(r))];
+ }else{
+  const rows=sorted(d),target=find(d,key);
+  if(!target)fail('這位警員已不在名冊。');
+  const peers=rows.filter(o=>canonical(o.rank)===canonical(target.rank));
+  const i=peers.indexOf(target),j=i+dir;
+  if(i<0||!peers[j])fail('只能在同一階級內移動。');
+  const a=rows.indexOf(target),b=rows.indexOf(peers[j]);
+  [rows[a],rows[b]]=[rows[b],rows[a]];
+  ui.rosterSortMode='manual';ui.rosterOrder=rows.map(o=>str(o.id));
+ }
+}
+function badge(rank){
+ const path=S.data.portalUi?.rankImages?.[rank],url=S.images.get(path);
+ return url?`<img class="insignia" alt="" src="${esc(url)}">`:'<span class="placeholder">'+ico('rank')+'</span>';
+}
+function rankParts(rank){const [short,...extra]=rank.split(/\s+(?=[a-z])/i);return [esc(short),esc(extra.join(' '))]}
+function updateAuth(){
+ $('auth').innerHTML=S.admin?btn('editMode',S.edit?ico('tick')+'完成編輯':ico('edit')+'編輯名冊','',S.edit?'editing':'')+btn('logout','登出'):btn('login',ico('lock')+'管理員登入');
+}
+function extraColumns(){
+ return list(S.data?.portalUi?.tableFields?.roster).filter(c=>/^custom-[a-z0-9]+$/.test(c.i)&&!c.hide);
+}
+function matches(o,q){
+ return (!S.rank||canonical(o.rank)===S.rank)&&(S.qual==='all'||!!o[S.qual])&&(!q||fold([o.number,o.name,canonical(o.rank),o.discord].join(' ')).includes(q));
+}
+function render(){
+ updateAuth();if(!S.data)return;
+ const data=S.data,all=sorted(data),groups=visibleRanks(data);
+ if(!groups.includes(S.rank))S.rank='';
+ const q=fold($('query').value),rows=all.filter(o=>matches(o,q)),locked=!!(q||S.rank||S.qual!=='all');
+ $('total').textContent=all.length;
+ for(const k of ['hsiu','asd'])$(k).textContent=all.filter(o=>o[k]).length;
+ $('count').innerHTML=locked?'符合 <b>'+rows.length+'</b> / '+all.length+' 人　<button data-go="clear" class="link">清除篩選</button>':'<b>'+groups.length+'</b> 個階級';
+ const options=['',...groups].map(r=>[r,r?all.filter(o=>canonical(o.rank)===r).length:all.length]);
+ $('ranks').innerHTML=options.map(([r,n])=>`<button class="hrow" data-go="rank" data-key="${esc(r)}" aria-pressed="${S.rank===r}"><span class="rankname">${r?badge(r):ico('users')}${r?rankParts(r)[0]:'全部警員'}</span><small>${n}</small></button>`).join('');
+ $('mobileRank').innerHTML=options.map(([r,n])=>`<option value="${esc(r)}" ${S.rank===r?'selected':''}>${r?rankParts(r)[0]:'全部階級'} (${n})</option>`).join('');
+ for(const b of $('qual').children)b.setAttribute('aria-pressed',b.dataset.key===S.qual);
+ const manual=data.portalUi?.rosterSortMode==='manual',editing=edit(),mode=editing?' edit':'';
+ $('edits').hidden=!editing;
+ $('edits').innerHTML=editing?`<div class="tools2 hrow"><span class="muted">${locked?'清除篩選後即可調整順序':manual?'同階級依自訂順序排列':'同階級依警編排列'}</span><div class="act">${manual?btn('auto','恢復警編排序','','small'):''}${btn('add',ico('plus')+'新增警員','','solid small')}</div></div>`:'';
+ const cell=(o,k)=>o[k]?`<span class="qual" aria-label="${k} 合格">${ico('tick')}<span class="desktop-only">合格</span><span class="mobile-only">${k.toUpperCase()}</span></span>`:'<span class="dash center">—</span>';
+ const start=`<div class="row colhead${mode}"><span>警編</span><span>警員姓名</span><span>HSIU</span><span>ASD</span><span class="discord">Discord</span><span>操作</span></div>`;
+ const table=groups.map((r,i)=>{
+  const members=rows.filter(o=>canonical(o.rank)===r);
+  if(!members.length)return '';
+  const p=rankParts(r),movable=groups.filter(x=>x!=='未設定');
+  let groupTools='';
+  if(editing&&r!=='未設定')groupTools='<div class="act">'+move('shiftRank',r,-1,locked||!i,'上移階級')+move('shiftRank',r,1,locked||i>=movable.length-1,'下移階級')+btn('badge','警銜圖片',r,'small')+'</div>';
+  return `<section aria-label="${esc(r)}"><div class="group hrow"><div class="rankname">${badge(r)}${p[0]} <span class="en">${p[1]}</span><small>${members.length} 人</small></div>${groupTools}</div>`+members.map((o,j)=>{
+   const key=esc(o.id);
+   let buttons=editing?move('shift',o.id,-1,locked||!j,'上移 '+o.name)+move('shift',o.id,1,locked||j===members.length-1,'下移 '+o.name)+btn('edit',ico('edit')+'編輯',o.id,'small'):btn('profile','檔案'+ico('next'),o.id,'small');
+   return `<div class="row${mode}"><span class="number">${esc(o.number||'—')}</span><button class="officer" data-go="profile" data-key="${key}">${esc(o.name||'未命名')}</button>${cell(o,'hsiu')}${cell(o,'asd')}<span class="discord${o.discord?'':' dash'}">${o.discord?'<span class="mobile-only">Discord · </span>'+esc(o.discord):'—'}</span><div class="act">${buttons}</div></div>`;
+  }).join('')+'</section>';
+ }).join('');
+ $('records').innerHTML=rows.length?start+table:'<div class="empty">'+(locked?'找不到符合條件的警員。<br>'+btn('clear','清除篩選'):'目前沒有在職警員。')+'</div>';
+}
+async function signImages(){
+ const epoch=++imageEpoch;
+ const bucket=db.storage.from('police-guide-images');
+ const paths=[...new Set(Object.values(S.data?.portalUi?.rankImages||{}).filter(p=>typeof p==='string'&&p))];
+ if(!paths.length)return;
+ try{
+ const result=await bucket.createSignedUrls(paths,86400);
+ if(result.error||imageEpoch!==epoch)return;
+ result.data.forEach((r,i)=>{if(/^https:\/\//.test(r.signedUrl||''))S.images.set(paths[i],r.signedUrl)});
+ if(S.data&&!S.busy)render();
+ }catch{/* The text labels remain available if the insignia bucket is offline. */}
+}
+function install(row){
+ if(!row||!Array.isArray(row.data?.officers)||!row.data.officers.every(o=>o!=null&&o.id!=null)||row.version==null)fail('找不到在職名冊。請稍後再試。');
+ const d=row.data;
+ S.data={officers:d.officers,rankNames:d.rankNames,meta:d.meta,portalUi:d.portalUi};
+ S.version=Number(row.version);
+
+ synced();render();signImages();
+}
+const selection='version,officers:data->officers,ranks:data->rankNames,meta:data->meta,rankorder:data->portalUi->rankOrder,rosterorder:data->portalUi->rosterOrder,sortmode:data->portalUi->rosterSortMode,images:data->portalUi->rankImages,fields:data->portalUi->tableFields->roster';
+async function refresh(force=false){
+ if(!db){if(force)location.reload();return}
+ if(S.busy||S.loading||$('modal').open){S.refreshPending=true;return}
+ if(document.hidden&&!force)return;
+ const epoch=loadEpoch;
+ S.loading=true;
+ try{
+  if(!force&&S.data){
+   const {data,error}=await db.from('police_portal_data').select('version').eq('id','main').single();
+   if(error||!data)throw error||Error();
+   if(+data.version===S.version){synced();return}
+  }
+  const result=await db.from('police_portal_data').select(selection).eq('id','main').single();
+  const r=result.data;
+  if(result.error||!r)throw result.error||Error();
+  if(epoch!==loadEpoch||S.busy||$('modal').open){S.refreshPending=true;return}
+  install({version:r.version,data:{officers:r.officers,rankNames:r.ranks,meta:r.meta,portalUi:{rankOrder:r.rankorder,rosterOrder:r.rosterorder,rosterSortMode:r.sortmode,rankImages:r.images,tableFields:{roster:r.fields}}}});
+  if(force)say('已同步最新名冊');
+ }catch(e){
+  status('同步失敗','warn');
+  alertBar(S.data?'暫時無法同步，目前顯示上次讀取的資料。':'暫時無法讀取名冊。請檢查連線後重新同步。');
+  if(!S.data)$('records').innerHTML='<div class="empty">無法取得名冊。<br>'+btn('sync','重新讀取')+'</div>';
+ }finally{S.loading=false;flushRefresh()}
+}
+function flushRefresh(){if(S.refreshPending&&!S.busy&&!S.loading&&!$('modal').open){S.refreshPending=false;refresh()}}
+async function verifyAdmin(){
+ const {data,error}=await db.auth.getUser();const uid=data?.user?.id;
+ if(!uid||error)return '';
+ const grant=await db.from('police_guide_admins').select('user_id').eq('user_id',uid).maybeSingle();
+ return !grant.error&&grant.data?.user_id===uid?uid:'';
+}
+async function session(){
+ const epoch=++loginEpoch;
+ let user='';
+ try{if((await db.auth.getSession()).data?.session)user=await verifyAdmin()}catch{}
+ if(epoch!==loginEpoch)return;
+ const changed=user!==S.user;
+ S.admin=!!user;S.user=user;
+ if(changed){
+  S.edit=false;
+  if($('modal').open&&formType!=='login'&&!S.busy)closeForm(true);
+  render();
+ }else updateAuth();
+}
+function same(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null)}
+function assertUnchanged(old,d){
+ if(!Array.isArray(d?.officers))fail('雲端名冊格式異常，已停止儲存。');
+ const fields=['rankOrder','rosterSortMode','rosterOrder','rankImages'];
+ if(!same(old.portalUi?.tableFields?.roster,d.portalUi?.tableFields?.roster)||!same(old.officers,d.officers)||!same(old.rankNames,d.rankNames)||fields.some(k=>!same(old.portalUi?.[k],d.portalUi?.[k])))fail('其他人剛更新了名冊，這次沒有覆蓋。請先保留輸入內容，再關閉視窗同步最新資料。');
+}
+async function save(what,change){
+ if(!edit())fail(authError);
+ const user=S.user,base=S.data;
+ ++loadEpoch;
+ if(!user||await verifyAdmin()!==user)fail(authError);
+ const {data:row,error}=await db.from('police_portal_data').select('version,data').eq('id','main').single();
+ if(error||!row||row.version==null)throw error||Error();
+ const d=row.data;
+ assertUnchanged(base,d);
+ await change(d);
+ d.history=[{at:new Date().toISOString(),what},...list(d.history)].slice(0,100);
+ if(!edit()||S.user!==user)fail(authError);
+ const result=await db.from('police_portal_data').update({data:d}).eq('id','main').eq('version',row.version).select('version').maybeSingle();
+ if(result.error)throw result.error;
+ if(!result.data)fail('儲存時有人同步修改，這次未寫入。請重新同步後再試。');
+ install({version:result.data.version,data:d});
+ try{localStorage.setItem('otpd-roster-version',str(result.data.version))}catch{}
+ say('名冊已儲存，警務資料中心已共用這次更新。');
+}
+function dialog(type,title,fields,submit,action,aside=''){
+ formType=type;formAction=action;activeFile=null;hasChanges=false;showError('');
+ $('heading').textContent=title;$('fields').innerHTML=fields;
+ $('foot').innerHTML=aside+btn('close',submit?'取消':'關閉')+(submit?'<button class="btn solid" type="submit">'+esc(submit)+'</button>':'');
+ if(!$('modal').open)$('modal').showModal();
+ $('fields').scrollTop=0;
+ $('form').querySelector('[autofocus]')?.focus();
+}
+function closeForm(force=false){
+ if(!force&&(S.busy||(hasChanges&&!confirm('尚有未儲存的修改，確定放棄？'))))return;
+ $('modal').close();formAction=null;hasChanges=false;activeFile=null;formType='';$('fields').replaceChildren();showError('');flushRefresh();
+}
+function login(personal=false){
+ if(!db){alertBar('連線尚未完成，請重新整理。');return}
+ const email=personal?'<label>電子信箱<input type="email" name="email" autocomplete="username" autofocus required></label>':'';
+ dialog('login','管理員登入',email+`<label>${personal?'密碼':'共用管理員密碼'}<div class="reveal"><input name="password" type="password" autocomplete="current-password" ${personal?'':'autofocus'} required><button type="button" data-go="showPwd">顯示</button></div></label><div><button class="link" type="button" data-go="${personal?'shared':'personal'}">${personal?'改用共用密碼':'改用個人帳號登入'}</button></div>`,'登入並編輯',async fd=>{
+  const {error,data}=await db.auth.signInWithPassword({email:personal?fd.get('email').trim():teamLogin,password:fd.get('password')});
+  $('form').elements.password.value='';
+  if(error||!data?.user)fail(error?.status===429?'嘗試次數過多，請稍後重試。':'登入失敗，請檢查帳號、密碼或連線。');
+  const user=await verifyAdmin();
+  if(!user||user!==data.user.id){await db.auth.signOut({scope:'local'});fail('此帳號沒有管理員權限。')}
+  ++loginEpoch;S.user=user;S.admin=true;S.edit=true;S.refreshPending=true;render();say('已開啟名冊編輯');
+ });
+}
+function profile(o){
+ const details=[['Discord',o.discord],['電話',o.phone],['BB CALL',o.bbcall],['私人櫃',o.locker],['到職日期',safeDate(o.joinedAt)],['升降職日期',safeDate(o.promotionAt)],['HSIU',o.hsiu?'合格':'—'],['ASD',o.asd?'合格':'—'],...extraColumns().map(c=>[c.label,o.tableExtras?.[c.i]]),['備註',o.notes],['獎懲紀錄',o.discipline]];
+ dialog('profile','警員檔案',`<div class="profile flex">${badge(canonical(o.rank))}<div><b>${esc(o.name)}</b>　<span class="number">${esc(o.number)}</span><div>${esc(canonical(o.rank))}</div></div></div><dl class="details pair">${details.map(([k,v],i)=>`<div class="${i>=8?'span2':''}"><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`,'',null,edit()?btn('edit',ico('edit')+'編輯',o.id,'solid'):'');
+}
+function patchOfficer(d,key,record){
+ const now=new Date().toISOString();
+ validate(d,record);
+ if(key){
+  const target=find(d,key);
+  if(!target)fail('找不到這位警員，請重新同步。');
+  if(canonical(target.rank)!==record.rank)record.promotionAt=now;
+  Object.assign(target,record);
+ }else d.officers.push({...record,joinedAt:now,status:'active'});
+}
+function depart(d,key,reason){
+ const target=find(d,key);
+ if(!target)fail('這位警員已不在名冊。');
+ if(d.departed!=null&&!Array.isArray(d.departed))fail('離職名冊格式異常，已停止儲存。');
+ if(list(d.departed).some(o=>str(o.id)===str(key)))fail('離職名冊已有相同紀錄，請在警務中心核對。');
+ d.officers=d.officers.filter(o=>o!==target);
+ (d.departed??=[]).push({...target,status:'departed',departureReason:reason,departedAt:new Date().toISOString()});
+}
+function editOfficer(o={}){
+ const field=(key,label,extra='')=>`<label>${label}<input name="${key}" value="${esc(o[key])}" ${extra}></label>`;
+ const text=(key,label)=>`<label>${label}<textarea rows="2" name="${key}">${esc(o[key])}</textarea></label>`;
+ const fields=`<div class="pair">${field('name','中文姓名 *','required autofocus')}${field('number','警編','placeholder="3 位數，可留空" inputmode="numeric" maxlength="3" pattern="[0-9]{3}"')}</div>
+ <label>階級 *<select name="rank" required><option value="">請選擇階級</option>${ranks(S.data).map(r=>`<option ${o.rank&&canonical(o.rank)===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+ <div class="pair checks">${['hsiu','asd'].map(k=>`<label class="flex"><input name="${k}" type="checkbox" ${o[k]?'checked':''}> ${k.toUpperCase()} 合格</label>`).join('')}</div>
+ <div class="pair">${field('discord','Discord')}${field('phone','電話')}${field('bbcall','BB CALL')}${field('locker','私人櫃')}</div>
+ ${extraColumns().map(c=>`<label>${esc(c.label)}<input name="${esc(c.i)}" value="${esc(o.tableExtras?.[c.i])}"></label>`).join('')}
+ ${text('notes','人事備註')}${text('discipline','獎懲紀錄')}
+ <details id="ocr"><summary>圖片辨識與貼上文字</summary><p class="muted">可貼上、拖放或選擇圖片，辨識後只填入空白欄位。儲存前請核對。</p><input type="file" accept="image/*" aria-label="選取辨識圖片" id="photo"><textarea rows="4" placeholder="也可以貼上姓名、警編等欄位文字" aria-label="辨識內容" id="scanText"></textarea>
+ <div class="flex">${btn('fill','填入空白欄位','','small')}<output id="ocrStatus" class="muted"></output></div></details>
+ <small>儲存後會同步更新警務資料中心的在職名冊。</small>`;
+ dialog('officer',o.id?'編輯警員':'新增警員',fields,'儲存並同步',async fd=>{
+  const record={id:o.id||'officer-'+crypto.randomUUID()};
+  for(const k of ['name','number','rank','discord','phone','bbcall','locker','notes','discipline'])record[k]=str(fd.get(k)).trim();
+  for(const k of ['hsiu','asd'])record[k]=fd.has(k);
+  if(extraColumns().length){
+   record.tableExtras={...o.tableExtras};
+   for(const c of extraColumns())record.tableExtras[c.i]=str(fd.get(c.i)).trim();
+  }
+  validate(S.data,record);
+  await save((o.id?'編輯警員：':'新增警員：')+record.name,d=>patchOfficer(d,o.id,record));
+  if(!o.id||!matches(record,fold($('query').value)))clearAll();
+ },o.id?btn('depart','轉至離職',o.id,'red'):'');
+}
+function selectFile(file){
+ if(!file||!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024){showError('請選擇 10 MB 以下的 PNG、JPG、WebP 或 GIF。');return}
+ activeFile=file;hasChanges=true;showError('');
+ const img=$('preview');const url=URL.createObjectURL(file);
+ img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;img.hidden=false;
+}
+function editBadge(rank){
+ const prev=S.data.portalUi?.rankImages?.[rank];
+ dialog('badge','設定警銜圖片',`<b>${esc(rank)}</b><div class="filebox"><img id="preview" alt="警銜預覽" ${S.images.get(prev)?'src="'+esc(S.images.get(prev))+'"':'hidden'}><label>選擇、拖放或貼上圖片<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><small>同階級所有警員共用這張圖，檔案上限 10 MB。</small>`,'儲存並同步',async ()=>{
+ if(!activeFile)fail('請先選擇圖片。');
+ const file=activeFile;
+ await save('更新警銜圖片：'+rank,async d=>{
+  const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'})[file.type];
+  const path='portal/rank-insignia/'+crypto.randomUUID()+'.'+ext;
+  const {error}=await db.storage.from('police-guide-images').upload(path,file,{contentType:file.type,upsert:false});
+  if(error)fail('警銜圖片上傳失敗，請檢查檔案和權限。');
+  ((d.portalUi??={}).rankImages??={})[rank]=path;
+ });
+ },prev?btn('removeBadge','移除圖片',rank,'red'):'');
+}
+let engine;
+function fillFromText(){
+ const input=$('scanText'),f=$('form').elements;
+ const names={'中文姓名':'name','姓名':'name','名字':'name','警員編號':'number','警編':'number','警號':'number','階級':'rank','警階':'rank','職位':'rank','電話':'phone','手機':'phone','電話號碼':'phone','discord':'discord','dc':'discord','discordid':'discord','bbcall':'bbcall','私人櫃':'locker','備註':'notes'};
+ let count=0;
+ const pattern=Object.keys(names).sort((a,b)=>b.length-a.length).map(x=>Array.from(x).join('[ \\t]*')).join('|');
+ const reg=new RegExp('(?:^|[\\n \\t|,，;])('+pattern+')(?:\\s*[:=]\\s*|\\s+)','gi');
+ const raw=input.value.normalize('NFKC').replace(/\r/g,''),hits=[...raw.matchAll(reg)];
+ hits.forEach((m,i)=>{
+  const k=names[fold(m[1]).replace(/\s/g,'')],x=f.namedItem(k);
+  if(!x||x.value.trim())return;
+  let v=raw.slice(m.index+m[0].length,hits[i+1]?.index).trim().split('\n')[0].trim();
+  if(k==='number'&&!/^\d{3}$/.test(v))return;
+  if(k==='rank')v=Array.from(x.options).find(z=>z.value&&(z.value===v||z.value.split(' ')[0]===v))?.value;
+  if(!v)return;
+  x.value=v;count++;hasChanges=true;
+ });
+ $('ocrStatus').textContent=count?'已填入 '+count+' 欄，請核對。':'未辨識到可填入的空白欄位。';
+}
+async function scan(file){
+ const target=$('ocrStatus');if(!target||!file||target.dataset.busy)return;
+ $('ocr').open=true;target.dataset.busy='1';
+ let worker;
+ try{
+  if(!file.type.startsWith('image/')||file.size>15*1024*1024)fail('請選擇 15 MB 以下的圖片。');
+  target.textContent='正在辨識繁中與英文…';
+  if(!window.Tesseract){
+   engine??=new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+   await engine;
+  }
+  worker=await window.Tesseract.createWorker(['chi_tra','eng']);
+  await worker.setParameters({tessedit_pageseg_mode:'11'});
+  const result=await worker.recognize(file);
+  if(target.isConnected&&!S.busy){$('scanText').value=result.data.text;fillFromText()}
+ }catch(e){engine=null;target.textContent=e.forUser?e.message:'辨識失敗，可改貼文字。'}
+ finally{delete target.dataset.busy;worker?.terminate()}
+}
+function clearAll(){S.rank='';S.qual='all';$('query').value='';render()}
+async function run(task,modal=false){
+ if(S.busy)return;
+ S.busy=true;showError('');status('處理中…','');
+ const original=$('form').querySelector('[type=submit]');
+ if(original)original.disabled=true;
+ $('fields').inert=true;
+ try{
+  await task();if(modal)closeForm(true);
+  if(S.data)synced();
+ }catch(e){
+  const msg=e.forUser?e.message:'操作未完成，請檢查網路與管理員權限後重試。';
+  if($('modal').open)showError(msg);else{alertBar(msg);say(msg)}
+  status('請重新同步','warn');S.refreshPending=true;
+ }finally{
+  S.busy=false;if(original)original.disabled=false;$('fields').inert=false;flushRefresh()
+ }
+}
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();if(!formAction||S.busy)return;
+ const fd=new FormData($('form'));run(()=>formAction(fd),true);
+});
+$('form').addEventListener('input',()=>{if(formType!=='login')hasChanges=true});
+$('modal').oncancel=e=>{e.preventDefault();closeForm()};
+window.addEventListener('beforeunload',e=>{if(hasChanges||S.busy){e.preventDefault();e.returnValue=''}});
+$('query').oninput=render;$('mobileRank').onchange=e=>{S.rank=e.target.value;render()};
+$('fields').onchange=e=>{if(e.target.id==='file')selectFile(e.target.files[0]);if(e.target.id==='photo')scan(e.target.files[0])};
+function fileFrom(event){
+ if(S.busy||!edit()||!['officer','badge'].includes(formType))return;
+ const file=Array.from((event.clipboardData||event.dataTransfer)?.files||[]).find(f=>f.type.startsWith('image/'));
+ if(!file)return;event.preventDefault();if(formType==='badge')selectFile(file);else scan(file);
+}
+document.addEventListener('paste',fileFrom);
+$('fields').ondragover=e=>e.preventDefault();$('fields').ondrop=fileFrom;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-go]');if(!b||b.disabled||S.busy)return;
+ const {go,key,dir}=b.dataset,o=S.data&&find(S.data,key);
+ switch(go){
+  case 'close':closeForm();return;
+  case 'sync':refresh(true);return;
+  case 'login':case 'shared':login();return;
+  case 'personal':login(true);return;
+  case 'showPwd':{const input=$('form').elements.password;input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'顯示':'隱藏';return}
+  case 'logout':run(async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;await session();say('已登出')});return;
+  case 'editMode':if(S.admin){S.edit=!S.edit;render();if(S.edit)refresh()}return;
+  case 'rank':S.rank=key;render();return;
+  case 'qual':S.qual=key;render();return;
+  case 'clear':clearAll();return;
+  case 'profile':if(o)profile(o);return;
+ }
+ if(!edit())return;
+ switch(go){
+  case 'add':editOfficer();break;
+  case 'edit':if(o)editOfficer(o);break;
+  case 'fill':fillFromText();break;
+  case 'depart':{
+   if(!o||hasChanges&&!confirm('繼續會放棄表單內未儲存的修改，確定要繼續嗎？'))return;
+   dialog('depart','移至離職名冊',`<p>確認將 <b>${esc(o.name)}（${esc(o.number||'未編號')}）</b> 移出在職名冊？紀錄會保留在警務資料中心的離職名冊。</p><label>離職原因（選填）<textarea name="reason" rows="3"></textarea></label>`,'確認轉離職',fd=>save('離職建檔：'+o.name,d=>depart(d,key,str(fd.get('reason')).trim())));
+   break
+  }
+  case 'shift':case 'shiftRank':if(!S.rank&&!fold($('query').value)&&S.qual==='all')run(()=>save(go==='shift'?'調整在職名冊階級內順序':'調整階級區塊順序：'+key,d=>shift(d,key,+dir,go==='shiftRank')));break;
+  case 'auto':if(confirm('確定恢復依階級與警編排列？'))run(()=>save('恢復階級與警編排序',d=>{(d.portalUi??={}).rosterSortMode='rank'}));break;
+  case 'badge':editBadge(key);break;
+  case 'removeBadge':if(confirm('確定移除此階級共用的警銜圖片？'))run(()=>save('移除警銜圖片：'+key,d=>{delete d.portalUi.rankImages[key]}),true);break
+ }
+});
+window.addEventListener('DOMContentLoaded',()=>{
+ updateAuth();
+ if(!window.supabase){status('連線失敗','warn');$('records').innerHTML='<div class="empty">無法連接資料服務。<br>'+btn('sync','重新載入')+'</div>';return}
+ db=window.supabase.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ db.auth.onAuthStateChange(event=>{if(['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))setTimeout(()=>{if(!S.busy)session()},0)});
+ session();refresh();
+ setInterval(()=>refresh(),20000);setInterval(()=>{if(S.data&&!document.hidden)signImages()},12*3600000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();if(!S.busy)session()}});
+ window.addEventListener('online',()=>refresh(true));
+ window.addEventListener('storage',e=>{if(e.key?.startsWith('otpd:read:')&&e.key.includes(':portal:')||e.key==='otpd-roster-version')refresh()});
+});
+</script>
+</body></html>
