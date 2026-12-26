@@ -16,6 +16,7 @@ body:has(dialog[open]){overflow:hidden}dialog{padding:0;border:none;border-radiu
 @media(max-width:680px){.mast{min-height:59px}.wrap{width:94%}.brand{font-size:12px;gap:7px;letter-spacing:1.4px}.brand span{font-size:9px;letter-spacing:1.85px}.brand svg{width:27px;height:33px}.home{display:none}.mast .btn{font-size:13px;padding:5px 9px;gap:4px}.mast .ico{width:15px}.intro{padding:18px 0 21px;gap:4px}.eyebrow{font-size:9px;letter-spacing:1.1px;gap:5px}.eyebrow:before{width:12px}.stat{padding:0 11px;gap:3px;letter-spacing:0;font-size:11px}.stat b{font-size:23px}.stat:last-child{padding-right:2px}main{padding-top:13px}.meta{font-size:12px}.meta .flex{gap:5px}.tools{flex-wrap:wrap}.search{max-width:none;flex:1 0 100%}.tabs{flex:1}.tabs button{flex:1;padding:5px}.search input,#mobileRank,.fields :is(input,textarea,select){font-size:16px}#mobileRank{max-width:44%;padding:6px 9px}.colhead{display:none}.group{flex-wrap:wrap;gap:5px}.group .act{margin-left:auto}.group .en{display:inline}.group .rankname{font-size:14px}.group .insignia{width:27px;height:23px}.row:not(.colhead),.row.edit:not(.colhead){grid-template-columns:47px minmax(0,1fr) auto;gap:1px 8px;padding:10px 13px}.officer,.discord{padding:0}.row .number{grid-column:1;grid-row:1}.row .officer{grid-column:2;grid-row:1}.row .act{grid-column:3;grid-row:1/4;align-self:center}.row .discord{grid-column:1/3;grid-row:2;font-size:12px}.row .discord.dash,.row .dash.center{display:none}.row .qual{grid-row:3;grid-column:1/3;line-height:19px;font-size:11px;padding:0 5px;margin-top:3px}.row .qual+.qual{margin-left:66px}.row .qual .ico{width:12px}.mobile-only{display:inline}.row .qual .desktop-only{display:none}.row .act .iconbtn{width:29px;height:34px}.row .small{font-size:13px;padding:5px 9px}.row .small .ico{display:none}.modalhead,.modalfoot{padding:12px 15px}.fields{padding:15px}.modalfoot{gap:5px}.modalfoot .btn{padding:7px 10px}.tools2 .act{flex:1}.meta b{margin-left:0}}
 @media(max-width:400px){.stat{padding:0 7px}.intro .eyebrow{letter-spacing:.6px}.eyebrow:before{display:none}.mast .btn{padding:5px 7px}.mast .flex{gap:6px}.mast .btn .ico{display:none}.brand{letter-spacing:1px}.brand span{letter-spacing:1.3px}.stats .stat{font-size:10px}.tabs button{font-size:13px}.mast .act{gap:4px}.group .en{display:none}.edit .act{grid-column:2/4;grid-row:3;justify-self:end}.row.edit .qual{grid-row:4}.row.edit .officer{grid-column:2/4}.fields .pair:not(.details){grid-template-columns:1fr}.fields .pair.checks{grid-template-columns:1fr 1fr}.meta .desktop-only{display:none}}
 @media print{button:not(.officer),aside,.tools,.tools2,.meta,.home,.toast,.map,.notice{display:none!important}.layout{display:block}.row{break-inside:avoid}.group{break-after:avoid}header{background:white;color:#112c4b}.stats,.eyebrow,.brand span{display:none}}
+.sharing{font-size:13px;color:#174770;background:#eef5fb;gap:8px;padding:10px 16px;flex-wrap:wrap;border-top:1px solid var(--line)}.sharing.inactive{background:#fff7de;color:#785107}.sharing .link{white-space:nowrap}.sharing[hidden]{display:none}.row.edit .act .small{margin-left:0}.fieldGroup{padding-top:3px;color:#345979;font-size:13px;font-weight:600;letter-spacing:.04em}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
@@ -69,6 +70,7 @@ body:has(dialog[open]){overflow:hidden}dialog{padding:0;border:none;border-radiu
 <select id="mobileRank" aria-label="階級"><option value="">所有階級</option></select>
 <div id="qual" class="tabs" role="group" aria-label="資格篩選"><button data-go="qual" data-key="all" aria-pressed="true">全部</button><button data-go="qual" data-key="hsiu" aria-pressed="false">HSIU</button><button data-go="qual" data-key="asd" aria-pressed="false">ASD</button></div>
 </div>
+<div id="publicStatus" role="status" hidden></div>
 <div id="edits" hidden></div>
 <div id="records"><div class="empty">正在載入在職警員…</div></div>
 </section>
@@ -93,9 +95,9 @@ const move=(type,key,dir,disabled,label)=>`<button type="button" data-go="${type
 const fold=v=>str(v).normalize('NFKC').toLocaleLowerCase('zh-TW').trim();
 const safeDate=s=>!s||!Number.isFinite(Date.parse(s))?'—':new Date(s).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
 const defaultRanks=['總警監 Chief of Police','副總警監 Deputy Chief','警監 Captain','警督 Lieutenant','警長 Sergeant','三級警員 Police Officer III','二級警員 Police Officer II','一級警員 Police Officer I','實習警員 Cadet'];
-const S={data:null,version:0,user:'',admin:false,edit:false,rank:'',qual:'all',images:new Map(),busy:false,loading:false,refreshPending:false};
+const S={data:null,version:0,user:'',admin:false,edit:false,available:null,check:0,rank:'',qual:'all',images:new Map(),busy:false,loading:false,refreshPending:false};
 let db,timer,formAction,hasChanges=false,loginEpoch=0,loadEpoch=0,imageEpoch=0,activeFile,formType='';
-const edit=()=>S.admin&&S.edit&&!!S.data;
+const edit=()=>S.edit&&!!S.data;
 const authError='請先使用有管理員權限的帳號登入。';
 const fail=text=>{const err=new Error(text);err.forUser=true;throw err};
 function showError(text){$('error').hidden=!text;$('error').textContent=text||''}
@@ -156,10 +158,11 @@ function badge(rank){
 }
 function rankParts(rank){const [short,...extra]=rank.split(/\s+(?=[a-z])/i);return [esc(short),esc(extra.join(' '))]}
 function updateAuth(){
- $('auth').innerHTML=S.admin?btn('editMode',S.edit?ico('tick')+'完成編輯':ico('edit')+'編輯名冊','',S.edit?'editing':'')+btn('logout','登出'):btn('login',ico('lock')+'管理員登入');
+ $('auth').innerHTML=btn('editMode',S.edit?ico('tick')+'完成編輯':ico('edit')+'編輯名冊','',S.edit?'editing':'')+(S.admin?btn('logout','登出'):'');
+ publicStatus();
 }
 function extraColumns(){
- return list(S.data?.portalUi?.tableFields?.roster).filter(c=>/^custom-[a-z0-9]+$/.test(c.i)&&!c.hide);
+ return list(S.data?.portalUi?.tableFields?.roster).filter(c=>!['bbcall','私人櫃','電話'].includes(fold(c.label).replace(/\s/g,''))&&/^custom-[a-z0-9]+$/.test(c.i)&&!c.hide);
 }
 function matches(o,q){
  return (!S.rank||canonical(o.rank)===S.rank)&&(S.qual==='all'||!!o[S.qual])&&(!q||fold([o.number,o.name,canonical(o.rank),o.discord].join(' ')).includes(q));
@@ -186,7 +189,7 @@ function render(){
   if(!members.length)return '';
   const p=rankParts(r),movable=groups.filter(x=>x!=='未設定');
   let groupTools='';
-  if(editing&&r!=='未設定')groupTools='<div class="act">'+move('shiftRank',r,-1,locked||!i,'上移階級')+move('shiftRank',r,1,locked||i>=movable.length-1,'下移階級')+btn('badge','警銜圖片',r,'small')+'</div>';
+  if(editing&&r!=='未設定')groupTools='<div class="act">'+move('shiftRank',r,-1,locked||!i,'上移階級')+move('shiftRank',r,1,locked||i>=movable.length-1,'下移階級')+(S.admin?btn('badge','警銜圖片',r,'small'):'')+'</div>';
   return `<section aria-label="${esc(r)}"><div class="group hrow"><div class="rankname">${badge(r)}${p[0]} <span class="en">${p[1]}</span><small>${members.length} 人</small></div>${groupTools}</div>`+members.map((o,j)=>{
    const key=esc(o.id);
    let buttons=editing?move('shift',o.id,-1,locked||!j,'上移 '+o.name)+move('shift',o.id,1,locked||j===members.length-1,'下移 '+o.name)+btn('edit',ico('edit')+'編輯',o.id,'small'):btn('profile','檔案'+ico('next'),o.id,'small');
@@ -228,11 +231,9 @@ async function refresh(force=false){
    if(error||!data)throw error||Error();
    if(+data.version===S.version){synced();return}
   }
-  const result=await db.from('police_portal_data').select(selection).eq('id','main').single();
-  const r=result.data;
-  if(result.error||!r)throw result.error||Error();
+  const row=await loadRoster();
   if(epoch!==loadEpoch||S.busy||$('modal').open){S.refreshPending=true;return}
-  install({version:r.version,data:{officers:r.officers,rankNames:r.ranks,meta:r.meta,portalUi:{rankOrder:r.rankorder,rosterOrder:r.rosterorder,rosterSortMode:r.sortmode,rankImages:r.images,tableFields:{roster:r.fields}}}});
+  install(row);
   if(force)say('已同步最新名冊');
  }catch(e){
   status('同步失敗','warn');
@@ -266,10 +267,78 @@ function assertUnchanged(old,d){
  const fields=['rankOrder','rosterSortMode','rosterOrder','rankImages'];
  if(!same(old.portalUi?.tableFields?.roster,d.portalUi?.tableFields?.roster)||!same(old.officers,d.officers)||!same(old.rankNames,d.rankNames)||fields.some(k=>!same(old.portalUi?.[k],d.portalUi?.[k])))fail('其他人剛更新了名冊，這次沒有覆蓋。請先保留輸入內容，再關閉視窗同步最新資料。');
 }
-async function save(what,change){
- if(!edit())fail(authError);
+const rpcName='otpd_roster_edit_v1';
+const pendingSQL='免登入儲存尚未啟用，請管理員在 Supabase 執行一次名冊設定。';
+const conflict='名冊剛被更新，這次沒有覆蓋。請保留輸入內容，關閉視窗後同步最新名冊。';
+function publicStatus(){
+ const el=$('publicStatus');
+ el.hidden=!edit()||S.admin;
+ if(el.hidden)return;
+ const prompt=S.available===false?pendingSQL:S.available===true?'免登入編輯 · 儲存後會同步至主站，所有人都看得到。':'正在確認免登入儲存狀態…';
+ el.className='sharing hrow'+(S.available===false?' inactive':'');
+ el.innerHTML='<span>'+esc(prompt)+'</span><button type="button" class="link" data-go="login">管理員登入</button>';
+}
+async function checkPublic(){
+ if(!db||S.admin||!S.edit)return;
+ const ticket=++S.check;
+ try{
+  const {data,error}=await db.rpc(rpcName,{p_action:'check',p_version:0,p_item:{}});
+  if(ticket!==S.check)return;
+  S.available=!error&&data?.ready===true?true:!error||isUnconfigured(error)?false:null;
+ }catch{if(ticket===S.check)S.available=null}
+ if(ticket===S.check){
+  publicStatus();
+  if(S.available===null&&!$('publicStatus').hidden)$('publicStatus').querySelector('span').textContent='暫時無法確認儲存狀態，請檢查網路後再同步。';
+ }
+}
+function isUnconfigured(error){return ['PGRST202','42883','42501'].includes(error?.code)}
+function readRoster(r){
+ return {version:r.version,data:{officers:r.officers,rankNames:r.ranks,meta:r.meta,portalUi:{rankOrder:r.rankorder,rosterOrder:r.rosterorder,rosterSortMode:r.sortmode,rankImages:r.images,tableFields:{roster:r.fields}}}};
+}
+async function loadRoster(){
+ const {data,error}=await db.from('police_portal_data').select(selection).eq('id','main').single();
+ if(error||!data)throw error||Error();
+ return readRoster(data);
+}
+async function publicSave(base,change,op){
+ if(!op)fail(authError);
+ const latest=await loadRoster();
+ assertUnchanged(base,latest.data);
+ if(!edit()||S.admin||S.data!==base)fail(conflict);
+ const {action}=op;
+ let item=op.item||{};
+ if(action==='sort'||action==='ranks'){
+  change(latest.data);
+  item={order:latest.data.portalUi[action==='sort'?'rosterOrder':'rankOrder']};
+ }
+ // Only one public operation is sent. Never send the full document, auth data or a client-generated history entry.
+ ++S.check;
+ const result=await db.rpc(rpcName,{p_action:action,p_version:latest.version,p_item:item});
+ const error=result.error;
+ if(error){
+  if(isUnconfigured(error)){S.available=false;publicStatus();fail(pendingSQL+' 這次未儲存。')}
+  const alerts={roster_changed:conflict,missing_officer:conflict,invalid_number:'請檢查警編位數與階級範圍。',duplicate_number:'這個警編已被使用，請更換。',invalid_fields:'欄位已變更，請重新同步名冊。',invalid_officer:'請確認姓名和階級。',invalid_text:'欄位過長或包含不支援的「<」符號。',duplicate_archive:'離職名冊已有這位警員，請先在主站核對。',invalid_order:'階級或排序已變更，請重新同步。',roster_limit:'名冊已達上限，請由管理員確認。',version_not_updated:'版本未更新，請管理員確認名冊設定。'};
+  fail(Object.hasOwn(alerts,error.message)?alerts[error.message]:'無法確認儲存結果，請先同步名冊再試。');
+ }
+ const version=Number(result.data?.version);
+ if(!Number.isSafeInteger(version)||version<Number(latest.version))fail('無法確認儲存結果，請先同步名冊再試。');
+ S.available=true;
+ try{localStorage.setItem('otpd-roster-version',str(version))}catch{}
+ try{
+  const saved=await loadRoster();
+  if(+saved.version<version)throw Error();
+  install(saved);
+  say(result.data.unchanged?'內容沒有變更。':'名冊已儲存，主站會自動同步。');
+ }catch{
+  S.refreshPending=true;
+  say('雲端已儲存，正在重新讀取名冊。');
+ }
+}
+async function save(what,change,op){
+ if(!edit())fail('請先開啟編輯名冊。');
  const user=S.user,base=S.data;
  ++loadEpoch;
+ if(!S.admin)return publicSave(base,change,op);
  if(!user||await verifyAdmin()!==user)fail(authError);
  const {data:row,error}=await db.from('police_portal_data').select('version,data').eq('id','main').single();
  if(error||!row||row.version==null)throw error||Error();
@@ -310,8 +379,8 @@ function login(personal=false){
  });
 }
 function profile(o){
- const details=[['Discord',o.discord],['電話',o.phone],['BB CALL',o.bbcall],['私人櫃',o.locker],['到職日期',safeDate(o.joinedAt)],['升降職日期',safeDate(o.promotionAt)],['HSIU',o.hsiu?'合格':'—'],['ASD',o.asd?'合格':'—'],...extraColumns().map(c=>[c.label,o.tableExtras?.[c.i]]),['備註',o.notes],['獎懲紀錄',o.discipline]];
- dialog('profile','警員檔案',`<div class="profile flex">${badge(canonical(o.rank))}<div><b>${esc(o.name)}</b>　<span class="number">${esc(o.number)}</span><div>${esc(canonical(o.rank))}</div></div></div><dl class="details pair">${details.map(([k,v],i)=>`<div class="${i>=8?'span2':''}"><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`,'',null,edit()?btn('edit',ico('edit')+'編輯',o.id,'solid'):'');
+ const details=[['Discord',o.discord],['到職日期',safeDate(o.joinedAt)],['升降職日期',safeDate(o.promotionAt)],['HSIU',o.hsiu?'合格':'—'],['ASD',o.asd?'合格':'—'],...extraColumns().map(c=>[c.label,o.tableExtras?.[c.i]]),['備註',o.notes],['獎懲紀錄',o.discipline]];
+ dialog('profile','警員檔案',`<div class="profile flex">${badge(canonical(o.rank))}<div><b>${esc(o.name)}</b>　<span class="number">${esc(o.number)}</span><div>${esc(canonical(o.rank))}</div></div></div><dl class="details pair">${details.map(([k,v],i)=>`<div class="${i>=5?'span2':''}"><dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`,'',null,edit()?btn('edit',ico('edit')+'編輯',o.id,'solid'):'');
 }
 function patchOfficer(d,key,record){
  const now=new Date().toISOString();
@@ -335,24 +404,25 @@ function editOfficer(o={}){
  const field=(key,label,extra='')=>`<label>${label}<input name="${key}" value="${esc(o[key])}" ${extra}></label>`;
  const text=(key,label)=>`<label>${label}<textarea rows="2" name="${key}">${esc(o[key])}</textarea></label>`;
  const fields=`<div class="pair">${field('name','中文姓名 *','required autofocus')}${field('number','警編','placeholder="3 位數，可留空" inputmode="numeric" maxlength="3" pattern="[0-9]{3}"')}</div>
- <label>階級 *<select name="rank" required><option value="">請選擇階級</option>${ranks(S.data).map(r=>`<option ${o.rank&&canonical(o.rank)===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+ <div class="pair"><label>階級 *<select name="rank" required><option value="">請選擇階級</option>${ranks(S.data).map(r=>`<option ${o.rank&&canonical(o.rank)===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>${field('discord','Discord','maxlength="150"')}</div>
  <div class="pair checks">${['hsiu','asd'].map(k=>`<label class="flex"><input name="${k}" type="checkbox" ${o[k]?'checked':''}> ${k.toUpperCase()} 合格</label>`).join('')}</div>
- <div class="pair">${field('discord','Discord')}${field('phone','電話')}${field('bbcall','BB CALL')}${field('locker','私人櫃')}</div>
  ${extraColumns().map(c=>`<label>${esc(c.label)}<input name="${esc(c.i)}" value="${esc(o.tableExtras?.[c.i])}"></label>`).join('')}
  ${text('notes','人事備註')}${text('discipline','獎懲紀錄')}
  <details id="ocr"><summary>圖片辨識與貼上文字</summary><p class="muted">可貼上、拖放或選擇圖片，辨識後只填入空白欄位。儲存前請核對。</p><input type="file" accept="image/*" aria-label="選取辨識圖片" id="photo"><textarea rows="4" placeholder="也可以貼上姓名、警編等欄位文字" aria-label="辨識內容" id="scanText"></textarea>
  <div class="flex">${btn('fill','填入空白欄位','','small')}<output id="ocrStatus" class="muted"></output></div></details>
- <small>儲存後會同步更新警務資料中心的在職名冊。</small>`;
+ <small>${!S.admin&&S.available===false?pendingSQL:'儲存後會同步更新警務資料中心的在職名冊。'}</small>`;
  dialog('officer',o.id?'編輯警員':'新增警員',fields,'儲存並同步',async fd=>{
   const record={id:o.id||'officer-'+crypto.randomUUID()};
-  for(const k of ['name','number','rank','discord','phone','bbcall','locker','notes','discipline'])record[k]=str(fd.get(k)).trim();
+  for(const k of ['name','number','rank','discord','notes','discipline'])record[k]=str(fd.get(k)).trim();
   for(const k of ['hsiu','asd'])record[k]=fd.has(k);
   if(extraColumns().length){
-   record.tableExtras={...o.tableExtras};
+   record.tableExtras=S.admin?{...o.tableExtras}:{};
    for(const c of extraColumns())record.tableExtras[c.i]=str(fd.get(c.i)).trim();
   }
   validate(S.data,record);
-  await save((o.id?'編輯警員：':'新增警員：')+record.name,d=>patchOfficer(d,o.id,record));
+  const {id,...item}=record;
+  if(o.id)item.id=str(id);
+  await save((o.id?'編輯警員：':'新增警員：')+record.name,d=>patchOfficer(d,o.id,record),{action:o.id?'edit':'add',item});
   if(!o.id||!matches(record,fold($('query').value)))clearAll();
  },o.id?btn('depart','轉至離職',o.id,'red'):'');
 }
@@ -424,7 +494,7 @@ async function run(task,modal=false){
   await task();if(modal)closeForm(true);
   if(S.data)synced();
  }catch(e){
-  const msg=e.forUser?e.message:'操作未完成，請檢查網路與管理員權限後重試。';
+  const msg=e.forUser?e.message:'操作未完成，請確認網路並同步最新資料後再試。';
   if($('modal').open)showError(msg);else{alertBar(msg);say(msg)}
   status('請重新同步','warn');S.refreshPending=true;
  }finally{
@@ -452,12 +522,12 @@ document.addEventListener('click',e=>{
  const {go,key,dir}=b.dataset,o=S.data&&find(S.data,key);
  switch(go){
   case 'close':closeForm();return;
-  case 'sync':refresh(true);return;
+  case 'sync':refresh(true);checkPublic();return;
   case 'login':case 'shared':login();return;
   case 'personal':login(true);return;
   case 'showPwd':{const input=$('form').elements.password;input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'顯示':'隱藏';return}
   case 'logout':run(async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;await session();say('已登出')});return;
-  case 'editMode':if(S.admin){S.edit=!S.edit;render();if(S.edit)refresh()}return;
+  case 'editMode':if(!S.data){say('請先等待名冊載入完成。');return}S.edit=!S.edit;render();if(S.edit){refresh();checkPublic()}return;
   case 'rank':S.rank=key;render();return;
   case 'qual':S.qual=key;render();return;
   case 'clear':clearAll();return;
@@ -470,13 +540,13 @@ document.addEventListener('click',e=>{
   case 'fill':fillFromText();break;
   case 'depart':{
    if(!o||hasChanges&&!confirm('繼續會放棄表單內未儲存的修改，確定要繼續嗎？'))return;
-   dialog('depart','移至離職名冊',`<p>確認將 <b>${esc(o.name)}（${esc(o.number||'未編號')}）</b> 移出在職名冊？紀錄會保留在警務資料中心的離職名冊。</p><label>離職原因（選填）<textarea name="reason" rows="3"></textarea></label>`,'確認轉離職',fd=>save('離職建檔：'+o.name,d=>depart(d,key,str(fd.get('reason')).trim())));
+   dialog('depart','移至離職名冊',`<p>確認將 <b>${esc(o.name)}（${esc(o.number||'未編號')}）</b> 移出在職名冊？紀錄會保留在警務資料中心的離職名冊。</p><label>離職原因（選填）<textarea name="reason" rows="3"></textarea></label>`,'確認轉離職',fd=>save('離職建檔：'+o.name,d=>depart(d,key,str(fd.get('reason')).trim()),{action:'depart',item:{id:str(key),reason:str(fd.get('reason')).trim()}}));
    break
   }
-  case 'shift':case 'shiftRank':if(!S.rank&&!fold($('query').value)&&S.qual==='all')run(()=>save(go==='shift'?'調整在職名冊階級內順序':'調整階級區塊順序：'+key,d=>shift(d,key,+dir,go==='shiftRank')));break;
-  case 'auto':if(confirm('確定恢復依階級與警編排列？'))run(()=>save('恢復階級與警編排序',d=>{(d.portalUi??={}).rosterSortMode='rank'}));break;
-  case 'badge':editBadge(key);break;
-  case 'removeBadge':if(confirm('確定移除此階級共用的警銜圖片？'))run(()=>save('移除警銜圖片：'+key,d=>{delete d.portalUi.rankImages[key]}),true);break
+  case 'shift':case 'shiftRank':if(!S.rank&&!fold($('query').value)&&S.qual==='all')run(()=>save(go==='shift'?'調整在職名冊階級內順序':'調整階級區塊順序：'+key,d=>shift(d,key,+dir,go==='shiftRank'),{action:go==='shift'?'sort':'ranks'}));break;
+  case 'auto':if(confirm('確定恢復依階級與警編排列？'))run(()=>save('恢復階級與警編排序',d=>{(d.portalUi??={}).rosterSortMode='rank'},{action:'auto'}));break;
+  case 'badge':if(S.admin)editBadge(key);break;
+  case 'removeBadge':if(S.admin&&confirm('確定移除此階級共用的警銜圖片？'))run(()=>save('移除警銜圖片：'+key,d=>{delete d.portalUi.rankImages[key]}),true);break
  }
 });
 window.addEventListener('DOMContentLoaded',()=>{
