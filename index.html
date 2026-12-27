@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261228-03-atlas-grid"><meta name="otpd-note" content="違禁品圖鑑改成每列並排兩至三個分類，圖片自動換行。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261228-04-new-year-2027"><meta name="otpd-note" content="2027 跨年夜景與煙火上線，可在「個人外觀」切換主題。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -1115,7 +1115,7 @@ return {side,tools,home}
 })();
 </script></head>
 <body style="">
-<div id="app" class="app"><aside id="sidebar" class="sidebar"></aside><div class="main-shell"><header id="topbar" class="topbar"></header><main id="main" class="main"></main></div><aside id="inspector" class="inspector hidden"></aside></div>
+<div id="app" class="app"><aside id="sidebar" class="sidebar"></aside><div class="main-shell"><header id="topbar" class="topbar"></header><ot-newyear role="img" aria-label="2027 新年快樂"></ot-newyear><main id="main" class="main"></main></div><aside id="inspector" class="inspector hidden"></aside></div>
 <div id="picturePop" class="picture-pop hidden" role="dialog" aria-label="圖片快速預覽" data-popup-resolved-side="right" style="right: auto; left: 836px; top: 206px;"></div>
 <div id="tipBubble" class="tip-floating hidden" role="tooltip" data-popup-resolved-side="right" style="background: rgb(32, 61, 76); color: rgb(255, 255, 255); font-size: 13px; font-family: Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans TC&quot;, &quot;Microsoft JhengHei&quot;, sans-serif; right: auto; left: 1370px; top: 311px;"></div><div id="tipEditor" class="tip-editor hidden" role="dialog" aria-label="編輯文字提示" data-popup-resolved-side="right" style="right: auto; left: 1217px; top: 69px;"></div>
 <div id="viewer" class="overlay hidden" role="dialog" aria-modal="true" aria-label="圖片自由放大檢視"></div>
@@ -1665,6 +1665,7 @@ html[data-personal=christmas] body::after{background-image:url("data:image/svg+x
 <h2 id="appearanceHead">個人介面外觀</h2>
 <p id="appearanceNote">警務資料中心和系統教學同步套用。只會記在這個瀏覽器，不影響其他警員。</p>
 <div class="looks">
+<button type="button" data-look="newyear"><i style="--a:#0b1330;--b:#7369d6;--c:#ffda94"></i>2027 跨年夜</button>
 <button type="button" data-look="christmas"><i style="--a:#081822;--b:#ad3544;--c:#f1d499"></i>聖誕暖冬</button><button type="button" data-look="lspd"><i style="--a:#101f35;--b:#e6bc66;--c:#edf2f9"></i>LSPD 海軍藍</button>
 <button type="button" data-look="classic"><i style="--a:#1b3949;--b:#f5f7f5;--c:#5d939e"></i>Old Town 藍綠</button>
 <button type="button" data-look="paper"><i style="--a:#554d3c;--b:#eee8d9;--c:#b39161"></i>復古紙本</button>
@@ -2775,10 +2776,17 @@ const NAV=[
   ['gear','▣','警用裝備'],['vehicles','▧','警用車輛'],['gangcars','▦','幫派車輛區分'],['links','↗','警用文件'],['events','◎','行動公告'],['fines','＄','罰金計算器'],['announcements','☏','警局公告'],
   ['interview','✎','面試打分表'],['settings','⚙','資料與權限']
 ];
-const appearanceNames={christmas:'聖誕暖冬',lspd:'LSPD 海軍藍',classic:'Old Town 藍綠',paper:'復古紙本',midnight:'深夜值勤',rose:'柔粉模式'};
-const appearanceKey='otpd-portal-theme-christmas-2026';
-const safeTheme=v=>Object.hasOwn(appearanceNames,v)?v:'christmas';
-const readTheme=()=>{try{return safeTheme(localStorage.getItem(appearanceKey))}catch{return 'christmas'}};
+const appearanceNames={newyear:'2027 跨年夜',christmas:'聖誕暖冬',lspd:'LSPD 海軍藍',classic:'Old Town 藍綠',paper:'復古紙本',midnight:'深夜值勤',rose:'柔粉模式'};
+const appearanceKey='otpd-portal-appearance';
+const safeTheme=v=>Object.hasOwn(appearanceNames,v)?v:'newyear';
+function readTheme(){
+ try{
+  const preferred=localStorage.getItem(appearanceKey);
+  if(preferred!==null)return safeTheme(preferred);
+  const previous=localStorage.getItem('otpd-portal-theme-christmas-2026');
+  return previous==='christmas'?'newyear':safeTheme(previous);
+ }catch{return 'newyear'}
+}
 function paintAppearance(value){
  const v=safeTheme(value);
  document.documentElement.dataset.personal=v;
@@ -2813,7 +2821,7 @@ function bindAppearance(){
   if(choice)chooseAppearance(choice.dataset.look);
   if(e.target.closest('[data-look-close]'))box.close();
  });
- window.addEventListener('storage',e=>{if(e.key===appearanceKey||e.key===null)chooseAppearance(e.newValue,false)});
+ window.addEventListener('storage',e=>{if(e.key===appearanceKey||e.key===null)chooseAppearance(readTheme(),false)});
 }
 
 const initialData=()=>({schemaVersion:1,meta:{name:'Old Town Police Department',shortName:'OTPD',source:'尚未匯入',sourceDepartment:'',regularNumberRange:[400,499],cadetNumberRange:[900,999]},officers:[],departed:[],policies:[],sop:[],codes:[],uniforms:[],caseRules:[],casePriority:[],contraband:[],departments:[],gear:[],fineRules:[],announcements:[],documents:[],events:[],vehicleCatalog:[],history:[],rankNames:[],portalBlocks:{}});
@@ -2991,7 +2999,7 @@ function render(){
  else if(!st.ready){markup=gate('公開警務資料尚無法讀取',st.error||'請管理員先執行公開唯讀權限 SQL，再重新整理網站。',true)}
  else {
  if(!navOrder().includes(st.tab))st.tab=navOrder()[0]||'dashboard';
- markup=`<div class="otp-shell ${canEdit()?'otp-editmode':''}"><aside class="otp-side"><div class="otp-logo"><div class="otp-logo-symbol"><svg class="pd-shield" aria-hidden="true" viewBox="0 0 40 46" fill="none"><path d="M20 2Q28 7 37 7V22Q36 35 20 44Q4 35 3 22V7Q12 7 20 2Z" fill="#1d395d" stroke="#e6bc66" stroke-width="2"/><path d="M20 6Q28 10 33 10V22Q32 32 20 39Q8 32 7 22V10Q12 10 20 6Z" stroke="#a9c4e3"/><path d="m20 11 2.8 7.4 8 .3-6.3 5 2.2 7.6-6.7-4.5-6.7 4.5 2.2-7.6-6.3-5 8-.3Z" fill="#f5d58f"/></svg></div><div>${visualText('global:brand:name','OLD TOWN PD','strong')}${visualText('global:brand:sub','PUBLIC POLICE PORTAL','small')}</div></div><div class="otp-navcap">${visualText('global:nav:heading','警務資料中心')}</div><nav class="otp-navitems">${navList()}</nav>${canEdit()?`<div class="otp-nav-addwrap">${btn('new-nav','新增分類','otp-nav-add')}<p>可修改名稱、文字樣式及分類順序。</p></div>`:''}<div class="otp-sidelow"><div class="otp-sidehint">${st.admin?'完整管理員':st.tab==='cadets'?'開放課程勾選':'公開唯讀'}<br>${E(st.member?.display_name||st.user?.email||(st.admin?'管理員':'無需登入即可閱讀'))}<br>${st.tab==='cadets'?'可勾選實習課程，其他資料由管理員編輯。':'公開內容皆可透過網址查閱，編輯需管理員登入。'}</div></div></aside><div class="otp-work"><header class="otp-top" id="otp-top"></header><main class="otp-main" id="otp-main"></main></div>${canEdit()?'<aside class="otp-inspector" id="otp-inspector"></aside>':''}</div>`;
+ markup=`<div class="otp-shell ${canEdit()?'otp-editmode':''}"><aside class="otp-side"><div class="otp-logo"><div class="otp-logo-symbol"><svg class="pd-shield" aria-hidden="true" viewBox="0 0 40 46" fill="none"><path d="M20 2Q28 7 37 7V22Q36 35 20 44Q4 35 3 22V7Q12 7 20 2Z" fill="#1d395d" stroke="#e6bc66" stroke-width="2"/><path d="M20 6Q28 10 33 10V22Q32 32 20 39Q8 32 7 22V10Q12 10 20 6Z" stroke="#a9c4e3"/><path d="m20 11 2.8 7.4 8 .3-6.3 5 2.2 7.6-6.7-4.5-6.7 4.5 2.2-7.6-6.3-5 8-.3Z" fill="#f5d58f"/></svg></div><div>${visualText('global:brand:name','OLD TOWN PD','strong')}${visualText('global:brand:sub','PUBLIC POLICE PORTAL','small')}</div></div><div class="otp-navcap">${visualText('global:nav:heading','警務資料中心')}</div><nav class="otp-navitems">${navList()}</nav>${canEdit()?`<div class="otp-nav-addwrap">${btn('new-nav','新增分類','otp-nav-add')}<p>可修改名稱、文字樣式及分類順序。</p></div>`:''}<div class="otp-sidelow"><div class="otp-sidehint">${st.admin?'完整管理員':st.tab==='cadets'?'開放課程勾選':'公開唯讀'}<br>${E(st.member?.display_name||st.user?.email||(st.admin?'管理員':'無需登入即可閱讀'))}<br>${st.tab==='cadets'?'可勾選實習課程，其他資料由管理員編輯。':'公開內容皆可透過網址查閱，編輯需管理員登入。'}</div></div></aside><div class="otp-work"><header class="otp-top" id="otp-top"></header><ot-newyear role="img" aria-label="2027 新年快樂"></ot-newyear><main class="otp-main" id="otp-main"></main></div>${canEdit()?'<aside class="otp-inspector" id="otp-inspector"></aside>':''}</div>`;
  }
  $('otp-container').innerHTML=markup;
  if(st.ready){OTDesk.side($('otp-container').querySelector('.otp-side'),canEdit());renderHeader();renderContent();renderInspector();decorateHeaderTexts()}
@@ -4912,7 +4920,7 @@ function events(){const list=L(st.data.events);const draw=x=>`<div class="otp-ca
 function fines(){const rules=L(st.data.fineRules);const options=rules.map(x=>`<option value="${attr(x.id)}">${E(x.code||'')} ${E(x.name)} · $${N(x.amount).toLocaleString('en-US')} / ${N(x.minutes)} 分</option>`).join('');const chosen=st.fineSelected.map(k=>rules.find(x=>x.id===k)).filter(Boolean),sumFine=chosen.reduce((s,x)=>s+N(x.amount),0),sumMin=chosen.reduce((s,x)=>s+N(x.minutes),0),p=st.fineDiscount;return title('RP 罰金計算器','每次最多選擇 3 條罰則，罰金與刑期可折抵，折抵比例上限 50%。',canEdit()?btn('add-fine','＋ 維護罰則','primary'):'')+(!rules.length?`<div class="otp-notice danger">Excel「案件處理」只有罪責名稱及響應規範，沒有對應金額與刑期，因此沒有替你編造罰則。請管理員按「維護罰則」先輸入你們實際的數字。</div>`:'')+`<div class="otp-two-col"><div class="otp-card"><h3>案件選擇</h3><label class="otp-field">案件對象<input class="otp-input" id="otp-fine-target" value="${attr(st.fineTarget)}" placeholder="角色姓名／案件編號"></label><label class="otp-field">加入罰則（最多 3 條）<select class="otp-input" id="otp-fine-add"><option value="">選擇罰則…</option>${options}</select></label><div class="otp-compactlist">${chosen.map((x,i)=>`<div class="otp-copyrow"><div><b>${E(x.code)} ${E(x.name)}</b><div class="otp-muteline">$${N(x.amount)} · ${N(x.minutes)} 分</div></div>${btn('fine-remove','✕','icon',`data-index="${i}"`)}</div>`).join('')}</div><label class="otp-field" style="margin-top:16px">折抵比例 <b id="otp-disc-label">${p}%</b><input id="otp-fine-discount" type="range" min="0" max="50" step="1" value="${p}"></label><label class="otp-field">備註<textarea class="otp-input" id="otp-fine-memo" placeholder="案件補充說明">${E(st.fineMemo)}</textarea></label></div><div class="otp-card"><h3>判決結果</h3><div class="otp-grid" style="grid-template-columns:1fr 1fr">${kpi('原罰金','$'+sumFine.toLocaleString('en-US'))}${kpi('原刑期',sumMin+' 分')}${kpi('折抵後罰金','$'+Math.round(sumFine*(100-p)/100).toLocaleString('en-US'))}${kpi('折抵後刑期',Math.round(sumMin*(100-p)/100)+' 分')}</div><div class="otp-notice">此為 RP 遊戲內計算工具，請依伺服器正式規範確認折抵是否可用。</div><div class="otp-actions">${btn('fine-copy','複製判罰結果','primary')}${btn('fine-clear','清空案件')}</div></div></div>${rules.length?title('現有罰則目錄')+`<div class="otp-tablewrap"><table class="otp-table"><thead><tr><th>編號</th><th>罪名</th><th>罰金</th><th>刑期（分鐘）</th><th></th></tr></thead><tbody>${rules.map(x=>`<tr data-field-row="${attr(x.id)}"><td>${E(x.code)}</td><td><b>${E(x.name)}</b></td><td>${N(x.amount).toLocaleString()}</td><td>${N(x.minutes)}</td><td>${canEdit()?btn('edit-fine','編輯','small',`data-id="${attr(x.id)}"`):''}</td></tr>`).join('')}</tbody></table></div>`:''}`}
 function announcements(){const items=L(st.data.announcements);const draw=x=>`<article class="otp-card"><div class="otp-docmeta">${E(x.category||'警務公告')} · ${fmt(x.createdAt)}</div><h3>${E(x.title)}</h3><div class="otp-pre">${E(x.body)}</div>${canEdit()?`<div class="otp-actions" style="margin-top:12px">${btn('edit-notice','編輯','small',`data-id="${attr(x.id)}"`)}${btn('delete-notice','撤回公告','danger small',`data-id="${attr(x.id)}"`)}${groupMovesOnRow('announcements',x)}</div>`:''}</article>`;return title('警局公告','公告可按種類分類與編輯；公開訪客皆可查閱。',canEdit()?btn('add-notice','＋ 發布公告','primary'):'')+groupingToolbar('announcements')+groupedCards('announcements',items,draw)+(!items.length?empty('尚未發布公告','管理員可以建立勤務公告、招募與重大規定提醒。'):'')}
 function interview(){return title('面試打分表','面試紀錄暫存在目前網頁，不會直接新增警員或寫入名冊。')+`<div class="otp-two-col"><div class="otp-card"><h3>新增面試評估</h3><form data-otp-form="interview">${scanUI()}<div class="otp-fieldpair"><label class="otp-field">應徵人姓名<input class="otp-input" name="name" required></label><label class="otp-field">面試日期<input class="otp-input" type="date" name="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'})}"></label></div><div class="otp-fieldpair"><label class="otp-field">BB CALL<input class="otp-input" name="bbcall"></label><label class="otp-field">聯絡電話<input class="otp-input" name="phone"></label></div><div class="otp-fieldpair"><label class="otp-field">母語<input class="otp-input" name="language"></label><label class="otp-field">上班時間<input class="otp-input" name="hours"></label></div><label class="otp-field">申請原因<textarea class="otp-input" name="reason"></textarea></label><label class="otp-field">綜合評分（0–10）<input class="otp-input" type="number" name="score" min="0" max="10" step="0.1" required></label><label class="otp-field">面試官評語<textarea class="otp-input" name="comment"></textarea></label><button class="otp-btn primary" type="submit">加入面試紀錄</button></form></div><div class="otp-card"><h3>本頁暫存面試記錄 (${st.interviews.length})</h3>${st.interviews.map((x,i)=>`<div class="otp-copyrow"><div><b>${E(x.name)} · ${E(x.score)} 分</b><div class="otp-muteline">${E(x.date)}</div></div>${btn('interview-copy','複製','small',`data-index="${i}"`)}</div>`).join('')||empty('目前尚無面試紀錄')}<div class="otp-notice">OCR 圖片辨識仍待實作；現階段提供完整手動填寫與複製，不會宣稱已支援 OCR。</div></div></div>`}
-function settings(){return title('資料與權限管理','管理員限定：匯入 Excel 轉換資料、雲端儲存、備份、成員授權和外觀。')+`<div class="otp-two-col"><div class="otp-card"><h3>雲端連線</h3><div class="otp-copyrow"><span>資料版本</span><b>${st.version||'尚未建立'}</b></div><div class="otp-copyrow"><span>最後更新</span><span>${fmt(st.updatedAt)}</span></div><div class="otp-copyrow"><span>你的帳號</span><span>${E(st.user?.email||'')}</span></div><div class="otp-copyrow"><span>目前角色</span><span class="otp-tag">${st.admin?'完整管理員':'核准警員'}</span></div><p class="otp-muteline">來源檔：${E(st.data.meta?.source||'尚無')}</p><div class="otp-actions">${st.admin?`${btn('import','⇧ 匯入私人 JSON','primary')}${btn('export','⇩ 下載完整 JSON 備份')}${btn('history','版本歷史')}`:''}</div><div class="otp-notice danger">⚠️ 警務主資料目前公開唯讀，包含已匯入的姓名、Discord 與人事備註。請勿將管理員備份 JSON 上傳 GitHub。公開資料不等於允許訪客編輯。</div></div><div class="otp-card"><h3>個人介面外觀</h3><p>外觀只影響你的瀏覽器，不會更動其他警員資料。</p><div class="otp-rowgrid">${[['christmas','聖誕暖冬'],['lspd','LSPD 海軍藍'],['classic','Old Town 藍綠'],['paper','復古紙本'],['midnight','深夜值勤'],['rose','柔粉模式']].map(([v,n])=>btn('theme',(st.theme===v?'✓ ':'')+n,'small',`data-theme="${v}"`)).join('')}</div><hr class="otp-hr"><h3>功能整合狀態</h3><div class="otp-pre">✓ 警員名冊與基本人事異動\n✓ SOP、代碼、服裝、部門、裝備與案件\n✓ 罰金計算、面試、公告、版本備份\n✓ Supabase 公開唯讀與管理員專用編輯\n○ 行動報名即時席次／多角色細項權限\n○ 面試 OCR、離線編輯衝突合併、完整文件版型編輯</div></div></div>${st.admin?title('上方分類管理','分類刪除只會隱藏選單，不會刪除該分類的警局資料。進入編輯模式後可恢復。')+`<div class="otp-card"><h3>已隱藏的分類</h3>${L(st.data.portalUi?.hidden).length?L(st.data.portalUi?.hidden).map(k=>{const nav=allNav().find(x=>x[0]===k);return nav?`<div class="otp-copyrow"><span>${E(editableText('nav:'+k,nav[2]))}</span>${canEdit()?btn('restore-nav','↺ 恢復分類','small',`data-tab="${attr(k)}"`):'<span class="otp-muteline">開啟編輯模式以恢復</span>'}</div>`:''}).join(''):'<p class="otp-muteline">目前沒有隱藏的分類。</p>'}<p class="otp-muteline">在「管理分類」按「移除」可隱藏分類（保留原內容），儲存後才會對所有人同步。</p></div>`:''}${st.admin?title('核准警員帳號','一般讀者不用登入；若需要協助編輯，請另由管理員核准。',btn('add-member','＋ 加入警員帳號','primary'))+`<div class="otp-notice">警員先由管理員在 Supabase → Authentication → Users 建立登入帳號，接著將對應 UID 貼到這裡。<b>公開閱讀不需帳號；這裡僅管理已核准帳號。</b></div><div class="otp-actions">${btn('refresh-members','↻ 讀取成員')}</div><div id="otp-memberlist">${memberList()}</div>`:''}`}
+function settings(){return title('資料與權限管理','管理員限定：匯入 Excel 轉換資料、雲端儲存、備份、成員授權和外觀。')+`<div class="otp-two-col"><div class="otp-card"><h3>雲端連線</h3><div class="otp-copyrow"><span>資料版本</span><b>${st.version||'尚未建立'}</b></div><div class="otp-copyrow"><span>最後更新</span><span>${fmt(st.updatedAt)}</span></div><div class="otp-copyrow"><span>你的帳號</span><span>${E(st.user?.email||'')}</span></div><div class="otp-copyrow"><span>目前角色</span><span class="otp-tag">${st.admin?'完整管理員':'核准警員'}</span></div><p class="otp-muteline">來源檔：${E(st.data.meta?.source||'尚無')}</p><div class="otp-actions">${st.admin?`${btn('import','⇧ 匯入私人 JSON','primary')}${btn('export','⇩ 下載完整 JSON 備份')}${btn('history','版本歷史')}`:''}</div><div class="otp-notice danger">⚠️ 警務主資料目前公開唯讀，包含已匯入的姓名、Discord 與人事備註。請勿將管理員備份 JSON 上傳 GitHub。公開資料不等於允許訪客編輯。</div></div><div class="otp-card"><h3>個人介面外觀</h3><p>外觀只影響你的瀏覽器，不會更動其他警員資料。</p><div class="otp-rowgrid">${Object.entries(appearanceNames).map(([v,n])=>btn('theme',(st.theme===v?'✓ ':'')+n,'small',`data-theme="${v}"`)).join('')}</div><hr class="otp-hr"><h3>功能整合狀態</h3><div class="otp-pre">✓ 警員名冊與基本人事異動\n✓ SOP、代碼、服裝、部門、裝備與案件\n✓ 罰金計算、面試、公告、版本備份\n✓ Supabase 公開唯讀與管理員專用編輯\n○ 行動報名即時席次／多角色細項權限\n○ 面試 OCR、離線編輯衝突合併、完整文件版型編輯</div></div></div>${st.admin?title('上方分類管理','分類刪除只會隱藏選單，不會刪除該分類的警局資料。進入編輯模式後可恢復。')+`<div class="otp-card"><h3>已隱藏的分類</h3>${L(st.data.portalUi?.hidden).length?L(st.data.portalUi?.hidden).map(k=>{const nav=allNav().find(x=>x[0]===k);return nav?`<div class="otp-copyrow"><span>${E(editableText('nav:'+k,nav[2]))}</span>${canEdit()?btn('restore-nav','↺ 恢復分類','small',`data-tab="${attr(k)}"`):'<span class="otp-muteline">開啟編輯模式以恢復</span>'}</div>`:''}).join(''):'<p class="otp-muteline">目前沒有隱藏的分類。</p>'}<p class="otp-muteline">在「管理分類」按「移除」可隱藏分類（保留原內容），儲存後才會對所有人同步。</p></div>`:''}${st.admin?title('核准警員帳號','一般讀者不用登入；若需要協助編輯，請另由管理員核准。',btn('add-member','＋ 加入警員帳號','primary'))+`<div class="otp-notice">警員先由管理員在 Supabase → Authentication → Users 建立登入帳號，接著將對應 UID 貼到這裡。<b>公開閱讀不需帳號；這裡僅管理已核准帳號。</b></div><div class="otp-actions">${btn('refresh-members','↻ 讀取成員')}</div><div id="otp-memberlist">${memberList()}</div>`:''}`}
 function memberList(){return st.members.length?`<div class="otp-tablewrap" style="margin-top:12px"><table class="otp-table"><thead><tr><th>姓名</th><th>警編</th><th>UID</th><th>狀態</th><th>操作</th></tr></thead><tbody>${st.members.map(m=>`<tr><td>${E(m.display_name||'未命名')}</td><td>${E(m.police_no||'—')}</td><td><span class="otp-muteline">${E(m.user_id)}</span></td><td>${m.active?'啟用':'停用'}</td><td>${btn('remove-member','移除授權','danger small',`data-uid="${attr(m.user_id)}"`)}</td></tr>`).join('')}</tbody></table></div>`:empty('尚未載入成員列表','按「讀取成員」確認目前授權名單。')}
 function modal(title,body,wide=false,footer=''){const m=$('otp-modals');m.innerHTML=`<div class="otp-modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${attr(title)}"><div class="otp-modal-head"><strong>${E(title)}</strong><button type="button" class="otp-btn icon" data-otp="modal-close" aria-label="關閉">✕</button></div><div class="otp-modal-body">${body}</div>${footer?`<div class="otp-modal-actions">${footer}</div>`:''}</div>`;m.classList.add('show')}
 function closeModal(){clearPhotoDraft();for(const p of document.querySelector('form[data-otp-form="ward"],form[data-otp-form="flex"]')?.photos||[])if(p.preview)URL.revokeObjectURL(p.preview);examSession=null;if(!routing&&routes.read().page==='sop'&&routes.read().item)routes.write(false,'sop','',true);const m=$('otp-modals');if(!m)return;m.classList.remove('show');m.innerHTML=''}
@@ -6148,4 +6156,278 @@ html[data-personal=christmas] body :is(#otp-portal .otp-side,#app #sidebar).ot-n
  #otp-portal .ot-direct .ot-all{padding:8px 12px}
 }
 
-</style></body></html>
+</style>
+<style id="ot-2027">
+ot-newyear{display:none}
+#appearanceBox [data-look=newyear]{grid-column:1/-1}
+#appearanceBox [data-look=newyear] i{background:linear-gradient(112deg,#09132c,#363c84 34%,#8e76d9 64%,#ffdc91)}
+#appearanceBox{max-height:94dvh;overflow-y:auto}
+@media screen{
+html[data-personal=newyear]{
+ --primary:#101c40!important;--primary2:#364687!important;--accent:#ffdb97!important;
+ --paper:#080e23!important;--card:#14213f!important;--ink:#f2f5ff!important;--border:#334567!important;
+ --muted:#b5c3df;--look-tint:#202f56;--guide-ground:var(--paper);
+ --desk:#111a39;--action:#3e51a2;--link:#b4caff;--secondary:#bbc9e4;--wash:#202f53;--alert:#ffb6b9;
+ --mast:#0c1631;--mast2:#202656;--focus:#ffda94;--ink-on-focus:#161735;--trim:#ffda94;
+ color-scheme:dark
+}
+html[data-personal=newyear] :is(#otp-portal[data-theme=newyear],#refguide){
+ --otp-bg:var(--paper);--otp-panel:var(--card);--otp-text:var(--ink);--otp-soft:var(--muted);
+ --otp-line:var(--border);--otp-tint:var(--look-tint);--otp-brand:var(--link);--otp-accent:var(--focus);
+ --otp-navy:#131f43;--otp-navy2:#293771;--otp-danger:#ffadb6;
+ --group-fill:#22335c;--group-text:#ffdfaa;--group-bar:#e8b970;
+ --sop-head:#23325a;--sop-title:#ffdfaa;--sop-line:#435682;--sop-row:#14213f
+}
+html[data-personal=newyear] :is(body,#otp-portal,#app){
+ background:radial-gradient(ellipse at 90% 0,#31245780,transparent 56%),radial-gradient(ellipse at 3% 34%,#14295580,transparent 58%),linear-gradient(160deg,#080e23,#0d1431 56%,#090f23) fixed!important
+}
+html[data-personal=newyear] :is(#app .main,#app .main-shell,#otp-portal .otp-main,#otp-portal .otp-work){background:transparent!important}
+html[data-personal=newyear] body :is(#otp-portal .otp-side,#app #sidebar).ot-navigator{
+ border-bottom:1px solid #ffda9455;box-shadow:0 3px 16px #0307184a
+}
+html[data-personal=newyear] body :is(#otp-portal #otp-top,#app #topbar).ot-dock{background:#101b37f7!important;border-color:#444b70!important}
+html[data-personal=newyear] :is(#otp-portal #otp-main .otp-welcome,#app .main .hero,#app .main .kb-hero){
+ background:linear-gradient(110deg,#192f59 0%,#1e2854 50%,#302c5a 100%)!important;
+ border:1px solid #48537a;border-radius:12px;box-shadow:inset 0 1px #ffffff08;color:var(--ink)!important
+}
+html[data-personal=newyear] #app #main :is(.hero,.kb-hero){padding:14px clamp(14px,1.5vw,22px)!important}
+html[data-personal=newyear] #otp-portal #otp-main .ds-feature #pd-news .otp-category-heading{margin-top:0}
+html[data-personal=newyear] #otp-portal :is(.otp-flow-grid,.otp-flow-grid>.otp-flow-cell,.otp-flow-tablewrap,.otp-flow-table td,.otp-flow-singleitem,.otp-flow-editor,.otp-flow-editrow){
+ background:var(--otp-panel);color:var(--otp-text);border-color:var(--sop-line)
+}
+html[data-personal=newyear] #otp-portal :is(.otp-flow-grid>.otp-flow-full,.otp-flow-table td.otp-flow-wide){background:var(--otp-tint)}
+html[data-personal=newyear] #otp-portal :is(.otp-flow-singleitem>b,.otp-flow-editor-head){color:var(--link)}
+html[data-personal=newyear] :is(#app .main :is(.hero,.lesson-header,.kb-hero,.section-top) :is(h1,h2,.hero-text),#otp-portal .otp-welcome h1){color:var(--ink)!important}
+html[data-personal=newyear] :is(#app .main :is(.hero,.lesson-header,.kb-hero) p,#otp-portal .otp-welcome p,#app .hero-stats small){color:#c7d5ed!important}
+html[data-personal=newyear] :is(#otp-portal .otp-welcome .otp-overline,#otp-portal .otp-welcome-side strong,#app .eyebrow,#app .hero-stats strong,#otp-portal .otp-kpi strong,#otp-portal .otp-category-heading strong){color:var(--focus)!important}
+html[data-personal=newyear] :is(#otp-portal .otp-welcome-side,#app .hero-stats){background:#111b3980!important;border-color:#f4d39c40!important}
+html[data-personal=newyear] #otp-portal :is(.otp-flow-grid>.otp-flow-head,.otp-flow-table th,#pd-news .otp-category-heading,.otp-rank-heading-label){
+ background:#26345e!important;color:#ffe2ac!important;border-color:#475989!important
+}
+html[data-personal=newyear] #otp-portal :is(.otp-category-heading,.otp-rank-heading-label) small{background:#0b193680;color:#d5e0ff}
+html[data-personal=newyear] #otp-portal #pd-news .release-note b{background:#50402a;color:#ffe4a5}
+html[data-personal=newyear] #otp-portal .otp-flow-grid .otp-flow-mobile-label{color:var(--focus)!important}
+html[data-personal=newyear] #otp-portal .otp-rank-insignia{filter:drop-shadow(0 0 .65px #fff9)}
+html[data-personal=newyear] #otp-portal :is(.ct-actions,.ct-foot,.cs-form) .danger{color:#ffc2cc!important;background:#522637!important;border-color:#865066!important}
+html[data-personal=newyear] #otp-portal .otp-barfill,html[data-personal=newyear] #app .progress-fill{background:linear-gradient(90deg,#9187e2,#f0c77e)}
+html[data-personal=newyear] :is(#app .main .search input,#app .rich-toolbar,#app .kb-edit,#app .kb-row-editor,#app .edit-tip,#app .add-block,.hotspot-window,.hotspot-dialog-head,.hotspot-dialog-image,.hotspot-dialog-bottom,.picture-pop,.hotspot-dialog-text h2,.hotspot-dialog-text p,.picture-pop-title,.picture-pop-foot){
+ background:var(--card);color:var(--ink);border-color:var(--border)
+}
+html[data-personal=newyear] body :is(.otp-launch[data-otp-launch],#otp-portal #desk-training){
+ background:linear-gradient(120deg,#202d59,#362957) padding-box,linear-gradient(110deg,#dda65f,#fff1bb,#dca15d) border-box!important;
+ border:2px solid transparent!important;color:#fff0ce!important;
+ box-shadow:0 4px 16px #02071466,inset 0 0 15px #c59cff27!important
+}
+html[data-personal=newyear] body :is(.otp-launch[data-otp-launch],#otp-portal #desk-training)::after{
+ content:'✦';color:#ffdf9a;text-shadow:0 0 8px #ffc97899,0 0 2px #532c5f;top:-16px;right:6px
+}
+html[data-personal=newyear] :is(#app:not(.edit-mode):not([inert]) .main-shell,#otp-portal .otp-shell:not(.otp-editmode) .otp-work)>ot-newyear{
+ position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;width:100%;
+ height:clamp(100px,8.3vw,126px);flex:none;user-select:none;pointer-events:none;
+ background:radial-gradient(ellipse 50% 100% at 50% 100%,#58335980,transparent 95%),
+  linear-gradient(175deg,#080e26 8%,#142259 57%,#423372 88%,#79547a);
+ border-bottom:1px solid #e6c08355
+}
+html[data-personal=newyear] body :is(#app .main-shell,#otp-portal .otp-work)>ot-newyear:has(+ #otp-main.ds-home,+ #main>.hero){
+ height:clamp(146px,12.5vw,196px)
+}
+ot-newyear canvas{position:absolute;inset:0;width:100%;height:100%}
+ot-newyear svg{position:absolute;display:block;width:100%;height:88%;max-width:47%;filter:drop-shadow(0 3px 4px #08091d99)}
+@media(max-width:760px){
+ html[data-personal=newyear] body :is(#app .main-shell,#otp-portal .otp-work)>ot-newyear{height:94px}
+ html[data-personal=newyear] body :is(#app .main-shell,#otp-portal .otp-work)>ot-newyear:has(+ #otp-main.ds-home,+ #main>.hero){height:126px}
+ ot-newyear svg{max-width:52%}
+}
+@media(max-height:520px){
+ html[data-personal=newyear] body :is(#app .main-shell,#otp-portal .otp-work)>ot-newyear{height:72px!important}
+}
+}
+</style>
+<script>
+(()=>{
+'use strict';
+const tau=2*Math.PI;
+function lettering(id){
+ const metal='url(#'+id+')';
+ return `<svg aria-hidden="true" viewBox="0 0 376 140" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="${id}" x2="0" y2="1">
+   <stop stop-color="#fff9dc"/><stop offset=".3" stop-color="#f3c778"/><stop offset=".48" stop-color="#fff2c1"/><stop offset=".78" stop-color="#e9ad57"/><stop offset="1" stop-color="#fff3b5"/>
+  </linearGradient>
+  <path id="${id}-two" d="M2 90Q4 77 27 57C40 46 50 36 50 22C50 10 43 4 33 4C21 4 13 11 12 21C18 20 22 24 22 29C22 35 18 39 12 39C6 39 3 34 3 27C3 11 17 0 36 0C55 0 68 9 68 25C68 42 54 51 36 62Q19 72 14 78H50Q63 78 68 64L71 65L66 92H2Z"/>
+  <path id="${id}-spark" d="M0 -12 Q.9 -1.3 8 0 Q.9 1.3 0 12 Q-.9 1.3 -8 0 Q-.9 -1.3 0 -12Z"/>
+ </defs>
+ <g fill="${metal}" stroke="#ffeab5" stroke-width=".65" transform="translate(32 9)">
+   <use href="#${id}-two"/>
+   <path fill-rule="evenodd" d="M116 -1C92 -1 79 19 79 46S92 94 116 94S153 73 153 46S140 -1 116 -1ZM116 3C130 3 134 22 134 46S130 90 116 90S98 70 98 46S102 3 116 3Z"/>
+   <use href="#${id}-two" x="158"/>
+   <path d="M242 1H311V5C292 33 280 53 278 86Q277 94 269 94Q259 94 260 83C262 63 282 37 299 15H258Q244 15 240 31L237 30Z"/>
+ </g>
+ <g fill="#ffe5a5"><use href="#${id}-spark" x="148" y="55"/>
+ <use href="#${id}-spark" x="12" y="55"/><use href="#${id}-spark" x="363" y="55"/>
+ <circle cx="148" cy="37" r="1.5"/><circle cx="148" cy="73" r="1.5"/></g>
+ <path stroke="#e5b673" stroke-width="1.2" d="M39 122H82M294 122H337"/>
+ <path fill="#ffe1a0" d="M31 122l4 -2 4 2 -4 2zM337 122l4 -2 4 2 -4 2z"/>
+ <text fill="#fff0c8" x="190" y="127" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="600" letter-spacing="3.8">HAPPY NEW YEAR</text>
+ </svg>`;
+}
+function randomSource(seed){
+ return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+}
+function halo(ctx,x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');
+ ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+function skyline(c,w,h){
+ const rand=randomSource(27);
+ halo(c,.11*w,h*.85,h*1.8,'#365ac08a');halo(c,.82*w,h*1.03,h*1.63,'#905bb287');
+ halo(c,.5*w,h*.56,h*1.95,'#120e36cb');
+ for(let i=0;i<w*h/710;i++){
+  const x=w*rand(),y=h*rand(),r=.35+rand()*.85;
+  if(Math.abs(x/w-.5)<.13&&rand()<.85)continue;
+  c.globalAlpha=.28+rand()*.64;c.fillStyle=i%3?'#cddaff':'#ffe3a7';
+  c.fillRect(x,y,r,r);
+  if(i%17===0){c.fillRect(x-2,y,5,.75);c.fillRect(x,y-2,.75,5)}
+ }
+ c.globalAlpha=1;
+ const s=h/170;
+ for(const side of [-1,1]){
+  c.save();if(side===-1){c.translate(w,0);c.scale(-1,1)}
+  function tower(x,b,bh,col,detail=0){
+   const y=h-bh;
+   c.fillStyle=col;c.fillRect(x,y,b,bh);
+   if(detail){
+    c.fillStyle='#24315d';c.fillRect(x,y,b*.24,bh);
+    c.fillStyle='#c39bc0';c.fillRect(x,y,b,.65);
+    if(detail===2){
+     c.fillStyle=col;c.fillRect(x+b*.13,y-5*s,b*.74,5*s);
+     c.fillRect(x+b*.29,y-9*s,b*.42,5*s);c.fillRect(x+b*.5,y-19*s,.8,12*s);
+     c.fillStyle='#ffcd92';c.fillRect(x+b*.5-.35,y-20*s,1.6,1.6);
+     c.fillRect(x+b*.13,y-5*s,b*.74,s);
+    }
+    for(let yy=y+3*s;yy<h-1;yy+=4.3*s)for(let xx=x+1.5*s;xx<x+b-s;xx+=3.6*s){
+     if(rand()>.34)continue;
+     c.globalAlpha=.27+rand()*.59;c.fillStyle=rand()>.34?'#ffce87':'#8ba7fb';
+     c.fillRect(xx,yy,1.65*s,1.25*s)
+    }
+    c.globalAlpha=1;
+   }
+  }
+  for(let x=0;x<w*.5;){
+   const b=(5+rand()*15)*s;
+   tower(x,b,Math.max(2,(1-x/w*2.08)*(5+rand()*27)*s),'#2c3060');x+=b;
+  }
+  const peak=side===1?.112:.147;
+  for(let x=-3;x<w*.418;){
+   const b=(7+rand()*13)*s,dx=x/w;
+   const t=Math.exp(-(((dx-peak)/.064)**2));
+   const bh=(7+rand()*21+t*(17+rand()*29))*s*Math.min(1,(.43-dx)*9);
+   tower(x,b,bh,'#101a39',b>10*s&&bh>22*s&&rand()>.68?2:1);
+   x+=b+rand()*s;
+  }
+  for(let x=0;x<w*.5;){
+   const b=(7+rand()*21)*s;
+   tower(x,b,(2+rand()*14)*s*Math.max(.18,1-1.92*x/w),'#080f26');x+=b;
+  }
+  if(w>575){
+   // Palm fronds above the waterfront.
+   for(const [f,size] of [[.032,1],[.048,.64]]){
+    c.save();c.translate(w*f,h);c.scale(s*size,s*size);
+    c.fillStyle='#070e24';c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-8,-36,0,-75);c.quadraticCurveTo(-4,-33,2,0);c.fill();
+    c.translate(0,-73);
+    for(let j=0;j<11;j++){
+     c.save();c.rotate(j*.53-2.7);const length=15+rand()*16;
+     c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-6,-length*.84,14,-length);
+     for(let k=8;k>0;k--){const q=k/9;c.lineTo(q*q*14-6*q*(1-q),-length*(q*1.5-q*q*.5)+rand()*4);c.lineTo(q*q*14-6*q*(1-q)+2,-length*(q*1.5-q*q*.5)+4)}
+     c.fill();c.restore();
+    }
+    c.restore();
+   }
+  }
+  c.restore();
+ }
+}
+const shades=[['#ffbf6a','#fff0bc'],['#f395c7','#ffd4e9'],['#84cfff','#cfeeff'],['#b5a2ff','#ffe0ff']];
+const shells=Array.from({length:6},(_,i)=>{
+ const rand=randomSource(775+i);
+ return Array.from({length:76},(_,j)=>{
+  const a=tau*(j+rand()*.62)/(j<40?40:36),v=j<40?.79+rand()*.22:.22+rand()*.5;
+  return [v*Math.cos(a),v*Math.sin(a),.5+rand()*.6,.71+rand()*.36]
+ });
+});
+function display(c,w,h,time){
+ c.clearRect(0,0,w,h);c.globalCompositeOperation='lighter';c.lineCap='round';
+ const mobile=w<720;
+ const inset=Math.min(.263, .5-Math.min(.235,1.18*h/w)-.405*h/w-.03);
+ const positions=mobile?[[.148,.37,.29,0],[.852,.38,.29,.65]]:
+ [[inset,.405,.418,0],[1-inset,.377,.39,.33],[.059,.25,.23,2.16],[.94,.25,.23,2.58]];
+ for(let i=0;i<positions.length;i++){
+  const [u,v,size,offset]=positions[i],period=mobile?3.05:4.15,clock=time+offset,cycle=Math.floor(clock/period);
+  const t=clock-cycle*period;
+  if(t>2.95)continue;
+  const x=w*(u+(cycle%3-1)*(mobile?.009:.017)),y=h*v,r=Math.min(h*size,w*(mobile?.092:.077)),colors=shades[(cycle+[0,2,3,1][i])%4];
+  if(t<.51){
+   const rise=1-t/.51,base=h*.91,yy=y+(base-y)*rise**1.55;
+   c.globalAlpha=.86;c.strokeStyle=colors[0];c.lineWidth=1.2;c.beginPath();c.moveTo(x,yy);c.lineTo(x,yy+Math.min(16,base-yy));c.stroke();
+   halo(c,x,yy,6,colors[1]);continue
+  }
+  const age=t-.51;
+  c.globalAlpha=.32*Math.exp(-age*2.4);halo(c,x,y,Math.max(7,r*.92),colors[0]);
+  const extent=a=>1-Math.exp(-2.6*a),fall=a=>.076*a*a;
+  const now=extent(age),old=Math.max(0,age-.205),was=extent(old);
+  const particles=shells[(i+cycle)%shells.length];
+  for(let j=0;j<particles.length;j++){
+   const [vx,vy,light,life]=particles[j],fade=1-age/(2.25*life);
+   if(fade<=0)continue;
+   const px=x+r*vx*now,py=y+r*(vy*now+fall(age));
+   c.globalAlpha=Math.min(1,fade*light*1.64);
+   c.strokeStyle=colors[j%4===0?1:0];c.lineWidth=Math.max(.65,Math.min(1.6,r*.032)*light);
+   c.beginPath();c.moveTo(x+r*vx*was,y+r*(vy*was+fall(old)));c.lineTo(px,py);c.stroke();
+   if(j%3===0){
+    c.fillStyle=colors[1];c.globalAlpha*=.65+.35*Math.cos(age*15+j);
+    c.fillRect(px-1,py-1,1.8,1.8);
+    if(age>.36){const lag=age-.29;c.globalAlpha*=.65;c.fillRect(x+r*vx*extent(lag),y+r*(vy*extent(lag)+fall(lag)),1.35,1.35)}
+   }
+  }
+  if(age<.36){c.globalAlpha=.85*(1-age/.36);halo(c,x,y,Math.min(13,r*.24),colors[1])}
+ }
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';
+}
+class NewYear extends HTMLElement{
+ connectedCallback(){
+  if(!this.childElementCount)this.innerHTML='<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>'+lettering(this.closest('#app')?'guide-gold':'pd-gold');
+  const [sky,fx]=this.querySelectorAll('canvas'),motion=matchMedia('(prefers-reduced-motion:reduce)');
+  let active=false,frame=0,prev=0,w=0,h=0,ctx;
+  const start=performance.now();
+  const tick=stamp=>{
+   if(stamp-prev>=32){display(ctx,w,h,(stamp-start)*.001+.92);prev=stamp}
+   frame=requestAnimationFrame(tick)
+  };
+  const refresh=()=>{
+   cancelAnimationFrame(frame);
+   if(!active||document.hidden||!this.clientWidth||!this.clientHeight)return;
+   const scale=Math.min(devicePixelRatio||1,2);w=this.clientWidth;h=this.clientHeight;
+   for(const layer of [sky,fx]){
+    layer.width=Math.round(w*scale);layer.height=Math.round(h*scale);
+    layer.getContext('2d').setTransform(scale,0,0,scale,0,0)
+   }
+   skyline(sky.getContext('2d'),w,h);
+   ctx=fx.getContext('2d');display(ctx,w,h,.96);
+   if(!motion.matches)frame=requestAnimationFrame(tick)
+  };
+  const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;refresh()});
+  const resize=new ResizeObserver(refresh);
+  observer.observe(this);resize.observe(this);
+  document.addEventListener('visibilitychange',refresh);
+  motion.addEventListener('change',refresh);
+  this.dispose=()=>{
+   active=false;observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener('visibilitychange',refresh);motion.removeEventListener('change',refresh)
+  };
+ }
+ disconnectedCallback(){this.dispose?.()}
+}
+customElements.define('ot-newyear',NewYear);
+})();
+</script>
+</body></html>
