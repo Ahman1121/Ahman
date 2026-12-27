@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261227-04-category-preview"><meta name="otpd-note" content="滑過大分類可預覽，點選直接開啟第一頁。右下角恢復聖誕插圖按鈕。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261227-05-dropdown"><meta name="otpd-note" content="滑鼠移到上方大分類時，子分類會在下方浮出，可直接點選。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -825,7 +825,8 @@ function side(s,edit){
   return {nav,row,key,name,group:group<0?5:group,active:nav.classList.contains('active')};
  });
  const current=entries.find(i=>i.active)||entries[0];
- const line=node('div','ot-mast'),brand=node('div','ot-wordmark'),top=rail(pd?'分類群組':'教學分類'),sub=rail('警務分類');
+ const line=node('div','ot-mast'),brand=node('div','ot-wordmark'),top=rail(pd?'分類群組':'教學分類'),sub=node('nav','ot-submenu');
+ sub.id=pd?'ot-pd-sub':'ot-guide-sub';sub.setAttribute('aria-label','警務分類');sub.hidden=true;
  const directory=node('section','ot-directory');directory.hidden=true;directory.id=pd?'ot-pd-list':'ot-guide-list';
  const all=button('ot-all',edit?'管理分類':'全部分類',()=>expand(directory.hidden));
  all.setAttribute('aria-controls',directory.id);all.setAttribute('aria-expanded','false');
@@ -849,12 +850,11 @@ function side(s,edit){
  if(subLabel)note.append(subLabel);
  if(footer)note.append(footer);
  directory.append(note);
- let restoreGroup=()=>{};
  function expand(show,back=false){
   directory.hidden=!show;all.setAttribute('aria-expanded',String(show));
   all.textContent=show?'收起分類':edit?'管理分類':'全部分類';
   if(show){
-   restoreGroup();
+   s.closeGroup?.();
    for(const d of document.querySelectorAll('.ds-more[open]'))d.open=false;
    search.value='';hits();directory.scrollTop=0;
    if(!matchMedia('(pointer:coarse)').matches)search.focus({preventScroll:true});
@@ -880,59 +880,108 @@ function side(s,edit){
   return b;
  }
  function arrange(){
-  restoreGroup();
-  restoreGroup=()=>{};
+  s.closeGroup?.();
+  s.closeGroup=s.openSelected=s.positionGroup=null;
   const grouped=pd&&!flat&&!edit;
   const sets=groups.map(([name],i)=>({name,items:entries.filter(e=>e.group===i)})).filter(g=>g.items.length);
   order.textContent=flat?'按用途分組':'依原順序';
   menu.replaceChildren();top.replaceChildren();sub.replaceChildren();
-  sub.hidden=!grouped;s.classList.toggle('ot-grouped',grouped);
+  sub.hidden=true;s.classList.toggle('ot-grouped',grouped);
   if(grouped&&sets.length){
    const selected=Math.max(0,sets.findIndex(g=>g.items.includes(current)));
-   let shown=-1,previewTimer;
-   const cancelPreview=()=>clearTimeout(previewTimer);
-   function preview(index){
-    cancelPreview();
-    if(index===shown||!s.isConnected)return;
-    shown=index;
-    [...top.children].forEach((b,i)=>b.classList.toggle('ot-preview',i===index&&i!==selected));
-    sub.replaceChildren(...sets[index].items.map(link));
-    sub.scrollLeft=0;sub.measureEdges();focusTab(sub,sub.querySelector('[aria-current]'));
+   const panel=node('div','ot-sub-list');
+   sub.append(panel);
+   let shown=-1,timer;
+   function position(){
+    if(shown<0||!s.isConnected)return;
+    const tab=top.children[shown].getBoundingClientRect(),railBox=top.getBoundingClientRect();
+    const bound=s.getBoundingClientRect();
+    const mid=(Math.max(tab.left,railBox.left)+Math.min(tab.right,railBox.right))/2-bound.left;
+    const width=sub.offsetWidth;
+    const left=Math.max(10,Math.min(mid-width/2,bound.width-width-10));
+    sub.style.left=Math.round(left)+'px';
+    sub.style.setProperty('--tip',Math.max(18,Math.min(width-18,mid-left))+'px');
    }
-   restoreGroup=()=>preview(selected);
+   function close(back=false){
+    clearTimeout(timer);
+    if(shown<0)return;
+    const b=top.children[shown];
+    shown=-1;
+    b.setAttribute('aria-expanded','false');
+    sub.hidden=true;
+    if(back)b.focus({preventScroll:true});
+   }
+   function open(index){
+    clearTimeout(timer);
+    if(!s.isConnected||!directory.hidden)return;
+    if(shown!==index){
+     close();
+     shown=index;
+     top.children[index].setAttribute('aria-expanded','true');
+     panel.replaceChildren(...sets[index].items.map(link));
+     sub.hidden=false;
+     panel.scrollTop=0;
+    }
+    position();
+   }
+   function leave(e){
+    if(e.pointerType!=='mouse')return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(!sub.querySelector(':focus-visible'))close()},155);
+   }
+   s.closeGroup=close;
+   s.openSelected=()=>open(selected);
+   s.positionGroup=position;
+   top.onscroll=()=>{
+    if(shown<0)return;
+    const a=top.children[shown].getBoundingClientRect(),r=top.getBoundingClientRect();
+    if(a.left>=r.right||a.right<=r.left)close();
+    else position();
+   };
+   sub.onpointerenter=()=>clearTimeout(timer);
+   sub.onpointerleave=leave;
+   sub.onkeydown=e=>{
+    const items=[...panel.children],i=items.indexOf(e.target);
+    if(i===-1||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    if(e.key==='ArrowUp'&&i===0)return close(true);
+    const next=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1))%items.length;
+    items[next].focus({preventScroll:true});
+    items[next].scrollIntoView({block:'nearest'});
+   };
+   s.onfocusout=e=>{
+    if(!sub.contains(e.relatedTarget)&&!top.contains(e.relatedTarget))close();
+   };
    sets.forEach(({name,items},idx)=>{
     const box=node('div','ot-list-group');box.append(node('h3','',name),...items.map(e=>e.row));menu.append(box);
-    const b=button('ot-tab',name,()=>{
-     cancelPreview();expand(false);
+    const b=button('ot-tab',name,e=>{
+     const portal=s.closest('#otp-portal');
+     if(e.pointerType==='touch'&&shown===idx&&idx===selected){close();return}
+     close();expand(false);
      items[0].nav.click();
+     // Page navigation rebuilds the header. Keep the choices available for touch and mouse.
+     if(e.detail||e.pointerType)portal.querySelector('.ot-navigator')?.openSelected?.();
     });
     b.setAttribute('aria-pressed',String(idx===selected));
+    b.setAttribute('aria-expanded','false');
+    b.setAttribute('aria-controls',sub.id);
     b.onpointerenter=e=>{
      if(e.pointerType!=='mouse'||!directory.hidden||e.buttons)return;
-     cancelPreview();
-     // Allow diagonal travel from a group to the second row without switching mid-flight.
-     previewTimer=setTimeout(()=>preview(idx),110);
+     clearTimeout(timer);
+     timer=setTimeout(()=>open(idx),80);
     };
-    b.onpointerleave=cancelPreview;
+    b.onpointerleave=leave;
     b.onkeydown=e=>{
-     if(e.key!=='ArrowDown')return;
-     e.preventDefault();expand(false);preview(idx);
-     (sub.querySelector('[aria-current]')||sub.firstElementChild)?.focus({preventScroll:true});
+     if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+     e.preventDefault();expand(false);open(idx);
+     (e.key==='ArrowUp'?panel.lastElementChild:panel.firstElementChild)?.focus({preventScroll:true});
     };
+    b.onfocus=()=>{if(shown>=0&&shown!==idx)close()};
     top.append(b);
    });
-   s.onpointerleave=e=>{if(e.pointerType==='mouse'&&!sub.querySelector(':focus-visible'))restoreGroup()};
-   s.onfocusout=e=>{if(!s.contains(e.relatedTarget)&&!s.matches(':hover'))restoreGroup()};
-   s.onkeydown=e=>{
-    if(!directory.hidden)return;
-    if((e.key==='ArrowUp'||e.key==='Escape')&&sub.contains(e.target)){
-     e.preventDefault();top.children[shown]?.focus({preventScroll:true});
-    }
-    if(e.key==='Escape')restoreGroup();
-   };
-   preview(selected);focusTab(top,top.children[selected]);
+   focusTab(top,top.children[selected]);
   }else{
-   s.onpointerleave=s.onfocusout=s.onkeydown=null;
+   top.onscroll=sub.onpointerenter=sub.onpointerleave=sub.onkeydown=s.onfocusout=null;
    menu.append(...entries.map(e=>e.row));top.append(...entries.map(link));
    top.scrollLeft=0;focusTab(top,top.querySelector('[aria-current]'));
   }
@@ -948,7 +997,7 @@ function side(s,edit){
  arrange();
  const prop=pd?'--portal-clear':'--guide-clear';
  const measure=()=>{
-  top.measureEdges();sub.measureEdges();
+  top.measureEdges();s.positionGroup?.();
   if(s.offsetHeight)document.documentElement.style.setProperty(prop,s.offsetHeight+'px');
  };
  observers[prop]?.disconnect();
@@ -1002,9 +1051,13 @@ function tools(root){
  root.repack=pack;
 }
 function closeCatalogs(back=false){
+ document.querySelector('#otp-portal .ot-navigator')?.closeGroup?.(back);
  for(const x of document.querySelectorAll('.ot-directory:not([hidden])'))x.closest('.ot-navigator')?.closeDirectory(back);
 }
 for(const width of [960,480])window.matchMedia('(max-width: '+width+'px)').addEventListener('change',()=>document.querySelectorAll('.ot-dock').forEach(root=>root.repack?.()));
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('.ot-submenu,.ot-mast>.ot-rail'))document.querySelector('#otp-portal .ot-navigator')?.closeGroup?.();
+},true);
 document.addEventListener('click',e=>{
  for(const d of document.querySelectorAll('.ds-more[open]'))if(!d.contains(e.target))d.open=false;
  if(!e.target.closest('.ot-navigator'))closeCatalogs();
@@ -5760,13 +5813,31 @@ html body :is(#app,#otp-portal) .ot-wordmark :is(.otp-navcap,.ot-title){
 html body :is(#otp-portal,#app) .ot-navigator button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .ot-all,.ot-plain{padding:8px 15px;border:1px solid #ffffff4d;border-radius:7px;font-size:14px;color:white;letter-spacing:.03em}
 .ot-all:is(:hover,[aria-expanded=true]),.ot-plain:hover{background:#ffffff20}
-.ot-navigator>.ot-rail{
- min-height:48px;background:var(--ds-panel);padding:0 var(--pad);gap:18px;
- border-bottom:1px solid var(--ds-line);
+/* This panel floats outside the horizontally scrolling rail, so it can overlap the page. */
+#otp-portal .ot-submenu{
+ position:absolute;top:100%;left:10px;z-index:3;width:196px;max-width:calc(100% - 20px);
+ padding:9px 0 0;margin:0;box-sizing:border-box;
 }
-.ot-navigator>.ot-rail .ot-tab{color:var(--ds-ink);font-size:14px;padding:9px 10px}
-.ot-navigator>.ot-rail .ot-tab:hover{background:var(--ds-tint)}
-.ot-navigator>.ot-rail .ot-tab[aria-current]{color:var(--ds-accent);font-weight:700}
+#otp-portal .ot-submenu::before{
+ content:"";position:absolute;top:3px;left:var(--tip,50%);transform:translateX(-50%);
+ border:7px solid transparent;border-top:0;border-bottom-color:var(--focus);
+}
+#otp-portal .ot-sub-list{
+ display:grid;gap:2px;padding:6px;margin:0;
+ box-sizing:border-box;max-height:calc(100dvh - var(--ot-clear) - var(--foot) - 22px);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:var(--mast);color:#f4f8fc;border:1px solid #ffffff35;border-top:2px solid var(--focus);
+ border-radius:10px;box-shadow:0 12px 28px #020e1b44,0 2px 6px #020e1b33;
+}
+#otp-portal .ot-sub-list .ot-tab{
+ width:100%;min-width:0;min-height:42px;padding:9px 14px;box-sizing:border-box;
+ color:inherit;background:none;border:0;box-shadow:none;border-radius:6px;
+ font-family:inherit;font-size:15px;font-weight:500;line-height:1.5;
+ cursor:pointer;text-align:left;letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere;
+}
+#otp-portal .ot-sub-list .ot-tab[aria-current]{background:#ffffff12;color:var(--focus);font-weight:700}
+#otp-portal .ot-sub-list .ot-tab:is(:hover,:focus-visible){background:var(--mast2);color:var(--focus)}
+@media(pointer:coarse){#otp-portal .ot-sub-list .ot-tab{min-height:46px}}
 .ot-directory{
  position:absolute;inset:100% 0 auto;max-height:min(65dvh,calc(100dvh - var(--foot) - 157px));overflow:auto;overscroll-behavior:contain;
  background:var(--mast);padding:0 var(--pad) 16px;box-shadow:0 12px 24px #061c2942;
@@ -5856,8 +5927,8 @@ html[data-personal] body :is(#otp-portal #otp-top,#app #topbar) .ds-panel button
 /* Keep the original illustrated shortcut clear of the toolbar. */
 html body #app #topbar.ot-dock .pd-return{display:none!important}
 html body :is(.otp-launch[data-otp-launch],#otp-portal #desk-training){z-index:52;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-html body .ot-mast .ot-tab.ot-preview{background:#ffffff18;color:#fff}
-html body .ot-mast .ot-tab.ot-preview::after{content:"";position:absolute;inset:auto 10px 0;height:3px;background:#f7fafc99;border-radius:4px}
+html body .ot-mast .ot-tab[aria-expanded=true]:not([aria-pressed=true]){background:#ffffff18;color:#fff}
+html body .ot-mast .ot-tab[aria-expanded=true]:not([aria-pressed=true])::after{content:"";position:absolute;inset:auto 10px 0;height:3px;background:#f7fafc99;border-radius:4px}
 html body :is(.otp-launch[data-otp-launch],#otp-portal #desk-training)>span{display:none}
 @media(min-width:761px){
 html[data-personal] body #otp-portal #otp-top.ot-dock{padding-right:max(var(--pad),calc(218px + env(safe-area-inset-right,0px)))!important}
@@ -5911,7 +5982,6 @@ html body #app .step-nav.hidden{display:none!important}
  .ot-wordmark strong:not(:empty){border:none;padding:0;font-size:10px}
  html body :is(#app,#otp-portal) .ot-wordmark :is(.otp-navcap,.ot-title){font-size:15px}
  .ot-mast .ot-tab{padding-inline:10px;font-size:14px}
- .ot-navigator>.ot-rail{min-height:42px;gap:8px}
  html body #app .step-nav{position:static;max-height:210px}
  html body :is(#otp-portal #otp-top,#app #topbar) .ds-panel{max-height:calc(100dvh - var(--foot) - var(--ot-clear) - 8px)}
 }
@@ -5924,8 +5994,6 @@ html body #app .step-nav.hidden{display:none!important}
  .ot-mast>.ot-rail{grid-row:2;grid-column:1/-1;margin:0 -12px;padding-inline:8px;gap:1px;border-top:1px solid #ffffff15}
  .ot-mast>.ot-rail .ot-tab{font-size:14px;padding:10px 12px}
  .ot-all{padding:5px 10px;font-size:13px}
- .ot-navigator>.ot-rail{padding:0 9px;gap:0}
- .ot-navigator>.ot-rail .ot-tab{padding:9px 11px}
  .ot-notes{display:block}.ot-directory-tools{gap:8px}
  html body :is(#otp-portal,#app) .ot-directory .ot-find{flex:1;min-width:82px;font-size:16px}
  html body :is(#otp-portal #otp-top,#app #topbar) :is(.otp-breadcrumb,.crumb){display:none}
@@ -5939,7 +6007,7 @@ html body #app .step-nav.hidden{display:none!important}
  html[data-personal=christmas]{--festive:0px}
  html[data-personal] body .ot-navigator::before,.ot-wordmark{display:none!important}
  .ot-mast{display:flex;min-height:38px;gap:6px}.ot-mast>.ot-rail{margin:0;padding:0}
- .ot-navigator>.ot-rail{min-height:35px}.ot-rail .ot-tab,.ot-navigator>.ot-rail .ot-tab{padding-block:5px}
+ .ot-rail .ot-tab{padding-block:5px}
  .ot-directory{max-height:calc(100dvh - var(--foot) - 84px)}
 }
 }
@@ -5985,9 +6053,6 @@ html[data-personal=christmas] body :is(#otp-portal .otp-side,#app #sidebar).ot-n
  .ot-rail.ot-prev{--fade-before:transparent}
  .ot-rail.ot-next{--fade-after:transparent}
  .ot-rail:is(.ot-prev,.ot-next){mask-image:linear-gradient(to right,var(--fade-before,#000),#000 15px,#000 calc(100% - 15px),var(--fade-after,#000))}
- html body #otp-portal .ot-navigator.ot-grouped:has(>.ot-rail:is(.ot-prev,.ot-next))::after{
-  content:"";position:absolute;inset:auto 0 0;height:41px;background:var(--ds-panel);z-index:-1
- }
 }
 
 </style></body></html>
