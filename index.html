@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261227-05-dropdown"><meta name="otpd-note" content="滑鼠移到上方大分類時，子分類會在下方浮出，可直接點選。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261227-06-top-pages"><meta name="otpd-note" content="所有警務分類已移到頂端，點選就能開啟。手機可左右滑動。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -774,8 +774,8 @@ function node(tag,cls,text){
 function button(cls,text,click){
  const e=node('button',cls,text);e.type='button';e.onclick=click;return e
 }
-let flat=false;
-try{flat=localStorage.getItem('otpd.flat')==='yes'}catch{}
+let flat=true,policeScroll=0;
+try{flat=localStorage.getItem('otpd.topLayout')!=='groups'}catch{}
 const clean=text=>String(text||'').replace(/^[\s☰✓✔↻←→↗⟳⇩●◈★▶◐✎☁✦⌂⌨🔒＋️]+/u,'').trim();
 const focusTab=(box,item)=>{
  if(!item)return;
@@ -800,6 +800,14 @@ function rail(label){
   if(el.scrollLeft!==before)e.preventDefault();
  },{passive:false});
  el.onkeydown=e=>{
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&getComputedStyle(el).display==='grid'){
+   const buttons=[...el.children],i=buttons.indexOf(e.target);
+   const cols=Number(el.style.getPropertyValue('--ot-columns'));
+   if(i<0||!cols)return;
+   const dest=i+(e.key==='ArrowDown'?cols:-cols);
+   if(buttons[dest]){e.preventDefault();buttons[dest].focus({preventScroll:true})}
+   return;
+  }
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   const tabs=[...el.children],i=tabs.indexOf(e.target);if(i<0)return;
   e.preventDefault();
@@ -839,7 +847,7 @@ function side(s,edit){
  search.type='search';search.placeholder=pd?'搜尋分類或功能':'搜尋教學分類';search.setAttribute('aria-label',search.placeholder);
  bar.append(search);
  const order=button('ot-plain','',()=>{
-  flat=!flat;try{localStorage.setItem('otpd.flat',flat?'yes':'no')}catch{}
+  flat=!flat;try{localStorage.setItem('otpd.topLayout',flat?'pages':'groups')}catch{}
   arrange();search.focus({preventScroll:true});
  });
  if(pd&&!edit)bar.append(order);
@@ -879,12 +887,24 @@ function side(s,edit){
   b.title=entry.name;
   return b;
  }
+ function sizePages(){
+  const w=top.clientWidth;
+  if(!pd||!s.classList.contains('ot-direct')||!w)return;
+  // Allow six characters plus padding and column gap at the current label size.
+  const labelSize=Math.min(15,Math.max(13,innerWidth*.0096));
+  const capacity=Math.max(1,Math.floor(w/(6*labelSize+8)));
+  const rows=Math.max(1,Math.ceil(entries.length/capacity));
+  const cols=String(Math.max(1,Math.ceil(entries.length/rows)));
+  if(top.style.getPropertyValue('--ot-columns')!==cols)top.style.setProperty('--ot-columns',cols);
+ }
  function arrange(){
   s.closeGroup?.();
   s.closeGroup=s.openSelected=s.positionGroup=null;
   const grouped=pd&&!flat&&!edit;
   const sets=groups.map(([name],i)=>({name,items:entries.filter(e=>e.group===i)})).filter(g=>g.items.length);
-  order.textContent=flat?'按用途分組':'依原順序';
+  order.textContent=flat?'改用分組選單':'全部放在上方';
+  s.classList.toggle('ot-direct',pd&&!grouped);
+  if(pd)top.setAttribute('aria-label',grouped?'分類群組':'警務分類');
   menu.replaceChildren();top.replaceChildren();sub.replaceChildren();
   sub.hidden=true;s.classList.toggle('ot-grouped',grouped);
   if(grouped&&sets.length){
@@ -983,7 +1003,12 @@ function side(s,edit){
   }else{
    top.onscroll=sub.onpointerenter=sub.onpointerleave=sub.onkeydown=s.onfocusout=null;
    menu.append(...entries.map(e=>e.row));top.append(...entries.map(link));
-   top.scrollLeft=0;focusTab(top,top.querySelector('[aria-current]'));
+   if(pd){
+    sizePages();
+    top.onscroll=()=>{if(top.isConnected)policeScroll=top.scrollLeft};
+    top.scrollLeft=policeScroll;
+   }
+   focusTab(top,top.querySelector('[aria-current]'));
   }
   top.measureEdges();hits();
  }
@@ -997,7 +1022,7 @@ function side(s,edit){
  arrange();
  const prop=pd?'--portal-clear':'--guide-clear';
  const measure=()=>{
-  top.measureEdges();s.positionGroup?.();
+  sizePages();top.measureEdges();s.positionGroup?.();
   if(s.offsetHeight)document.documentElement.style.setProperty(prop,s.offsetHeight+'px');
  };
  observers[prop]?.disconnect();
@@ -6053,6 +6078,32 @@ html[data-personal=christmas] body :is(#otp-portal .otp-side,#app #sidebar).ot-n
  .ot-rail.ot-prev{--fade-before:transparent}
  .ot-rail.ot-next{--fade-after:transparent}
  .ot-rail:is(.ot-prev,.ot-next){mask-image:linear-gradient(to right,var(--fade-before,#000),#000 15px,#000 calc(100% - 15px),var(--fade-after,#000))}
+}
+
+/* Show each accessible police page directly. Keep the rail scrollable on small screens. */
+@media screen and (min-width:961px) and (min-height:521px){
+ #otp-portal .ot-direct .ot-mast{
+  padding:7px max(clamp(16px,2vw,40px),calc((100% - 1800px)/2));
+  gap:clamp(12px,1.35vw,24px);min-height:66px
+ }
+ #otp-portal .ot-direct .ot-wordmark{
+  display:grid;gap:3px;align-content:center;flex:none;max-width:17%;
+  padding-right:clamp(12px,1.4vw,24px);border-right:1px solid #ffffff35
+ }
+ #otp-portal .ot-direct .ot-wordmark strong{padding:0;border:0;font-size:11px;letter-spacing:.15em}
+ #otp-portal .ot-direct .ot-wordmark .otp-navcap{font-size:16px;line-height:1.45}
+ #otp-portal .ot-direct .ot-mast>.ot-rail{
+  display:grid;grid-template-columns:repeat(var(--ot-columns,10),minmax(0,1fr));align-content:center;
+  grid-auto-rows:minmax(37px,auto);gap:3px 2px
+ }
+ #otp-portal .ot-direct .ot-rail .ot-tab{
+  min-width:0;padding:6px 2px;white-space:normal;overflow-wrap:anywhere;
+  border-radius:6px;font-size:clamp(13px,.96vw,15px);line-height:1.45;letter-spacing:0
+ }
+ #otp-portal .ot-direct .ot-rail .ot-tab:hover{background:#ffffff12}
+ #otp-portal .ot-direct .ot-rail .ot-tab[aria-current]{background:#ffffff14}
+ #otp-portal .ot-direct .ot-rail .ot-tab[aria-current]::after{height:2px;inset:auto 19% 0}
+ #otp-portal .ot-direct .ot-all{padding:8px 12px}
 }
 
 </style></body></html>
