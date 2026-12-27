@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261228-01-team-no-hats"><meta name="otpd-note" content="右側五位警員已摘下聖誕帽，保留原本的探頭動作。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261228-02-atlas-rows"><meta name="otpd-note" content="違禁品圖鑑每個分類各排一行，圖片較多時可左右滑動。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -3224,11 +3224,14 @@ async function replayPage(target,recover=false){
  search.oninput=filter;filter()
 }
 
-function renderContent(){const target=$('otp-main');if(!target)return;if(!st.admin&&st.tab==='settings')st.tab='dashboard';target.classList.remove('navy-home','ds-home');const v=st.tab;albumState=null;if(v==='photos'){
+function renderContent(){const target=$('otp-main');if(!target)return;if(!st.admin&&st.tab==='settings')st.tab='dashboard';target.classList.remove('navy-home','ds-home');const v=st.tab;albumState=null;
+ atlasObserver?.disconnect();atlasObserver=null;
+ const positions=v==='atlas'?new Map([...target.querySelectorAll('.atlas-grid')].map(row=>[row.getAttribute('aria-label'),row.scrollLeft])):null;
+ if(v==='photos'){
  target.innerHTML=albumSection(true)+'<div id="album-replays"></div>';
  mountAlbum(true);replayPage($('album-replays'));
  if(routes.read().item==='replays')requestAnimationFrame(()=>$('album-replays')?.scrollIntoView({block:'start'}));
- return}const map={gangcars:()=>'',guideboard:()=>'',dashboard,roster,cadets,departed,policies,sop,codes,uniforms,departments,cases,bolo,atlas,gear,vehicles,links,events,fines,announcements,interview,settings};st.titleSeq=0;target.innerHTML=(Object.hasOwn(map,v)?map[v]:customPage)()+boardMarkup(v,st.data,canEdit(),st.mediaUrls)+(v==='guideboard'?'':renderPageBlocks());fieldTables(target,v);decorateEditorTargets();decorateAllVisibleTexts();decorateLayout();if(v==="dashboard"){mountUpdates();mountAlbum(false);if(!canEdit())OTDesk.home(target,Array.from(document.querySelectorAll("#otp-portal .otp-side .otp-navbtn")))}}
+ return}const map={gangcars:()=>'',guideboard:()=>'',dashboard,roster,cadets,departed,policies,sop,codes,uniforms,departments,cases,bolo,atlas,gear,vehicles,links,events,fines,announcements,interview,settings};st.titleSeq=0;target.innerHTML=(Object.hasOwn(map,v)?map[v]:customPage)()+boardMarkup(v,st.data,canEdit(),st.mediaUrls)+(v==='guideboard'?'':renderPageBlocks());fieldTables(target,v);decorateEditorTargets();decorateAllVisibleTexts();decorateLayout();if(v==="atlas")mountAtlas(target,positions);if(v==="dashboard"){mountUpdates();mountAlbum(false);if(!canEdit())OTDesk.home(target,Array.from(document.querySelectorAll("#otp-portal .otp-side .otp-navbtn")))}}
 function customPage(){const entry=allNav().find(x=>x[0]===st.tab),name=entry?.[2]||'自訂分類';return `<div class="otp-welcome otp-custom-hero"><div>${visualText(st.tab+':hero:kicker','OLD TOWN POLICE / CUSTOM PAGE','span','class="otp-overline"')}${visualText(st.tab+':hero:title',name,'h1')}${visualText(st.tab+':hero:sub','此分類由管理員新增，可以自由加入文字、照片、文件連結與提醒區塊。','p')}</div><div class="otp-custom-hero-mark">✦</div></div>${canEdit()?'<div class="otp-notice">📝 點選上方標題可直接修改，也可以在下方「加入新內容」建立圖文區塊。</div>':''}`}
 function title(h,sub='',tools='',root=st.tab+':heading:'+st.titleSeq++){
  const mask=st.data.portalUi?.removedHeadings?.[root]||0;
@@ -4640,16 +4643,51 @@ function photoNote(p){
  return text?'<div class="photo-note">'+E(text)+'</div>':''
 }
 function photoTextButton(p,m){return btn('atlas-edit',p.photoNote||p.caption?'編輯文字':'＋ 新增文字','small',m)}
+let atlasObserver;
+function mountAtlas(main,positions){
+ atlasObserver=new ResizeObserver(rows=>{for(const row of rows)row.target.updateAtlasNav()});
+ for(const strip of main.querySelectorAll('.atlas-section .atlas-grid')){
+  if(strip.childElementCount<2)continue;
+  const section=strip.closest('.atlas-section'),head=section.querySelector('.otp-category-heading');
+  const nav=document.createElement('div'),label=strip.getAttribute('aria-label');
+  nav.className='atlas-nav';nav.hidden=true;
+  function page(dir){
+   const button=document.createElement('button');
+   button.type='button';button.textContent=dir<0?'往左':'往右';
+   button.setAttribute('aria-label',label+(dir<0?'，向左看':'，向右看'));
+   button.setAttribute('aria-controls',strip.id);
+   button.onclick=()=>{
+    const step=strip.children[1].offsetLeft-strip.children[0].offsetLeft;
+    const distance=Math.max(1,Math.floor(strip.clientWidth/step))*step;
+    strip.scrollBy({left:dir*distance,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   };
+   nav.append(button);
+   return button;
+  }
+  const prev=page(-1),next=page(1);
+  head.append(nav);
+  strip.updateAtlasNav=()=>{
+   const max=strip.scrollWidth-strip.clientWidth;
+   nav.hidden=max<=1;
+   prev.disabled=strip.scrollLeft<=1;
+   next.disabled=strip.scrollLeft>=max-1;
+  };
+  strip.scrollLeft=positions.get(label)||0;
+  strip.addEventListener('scroll',strip.updateAtlasNav,{passive:true});
+  strip.updateAtlasNav();
+  atlasObserver.observe(strip);
+ }
+}
 function atlas(){
  const edit=canEdit(),groups=atlasGroups(),photos=cbPhotos();
  return title('違禁品圖鑑','點選圖片可放大並查看說明。',edit?btn('atlas-new','＋ 新增分類','primary'):'')+
  groups.map((g,i)=>{
  const pics=photos.filter(p=>atlasGroup(p)===g),meta='data-group="'+attr(g)+'"';
  const tools=edit?'<div class="otp-group-tools">'+btn('cb-add','＋ 上傳圖片','primary small','data-key="atlas:'+attr(g)+'"')+btn('atlas-rename','改名','small',meta)+btn('atlas-up','↑','small',meta+(i?'':' disabled'))+btn('atlas-down','↓','small',meta+(i===groups.length-1?' disabled':''))+(!pics.length?btn('atlas-drop','移除空分類','small',meta):'')+'</div>':'';
- return '<section class="otp-category-section atlas-section" style="--atlas-basis:'+Math.max(edit?300:170,Math.min(8,pics.length)*150-8)+'px"><div class="otp-category-heading"><div><strong>'+E(g)+'</strong><small>'+pics.length+' 張</small></div>'+tools+'</div>'+
- (pics.length?'<div class="atlas-grid">'+pics.map(p=>{
+ return '<section class="otp-category-section atlas-section"><div class="otp-category-heading"><div><strong>'+E(g)+'</strong><small>'+pics.length+' 張</small></div>'+tools+'</div>'+
+ (pics.length?'<div class="atlas-grid" id="atlas-row-'+i+'" role="group" aria-label="'+attr(g)+'">'+pics.map(p=>{
  const url=st.mediaUrls[p.path],m='data-path="'+attr(p.path)+'"',label=atlasLabel(p);
- return '<figure>'+(url?btn('cb-view','<img loading="lazy" alt="'+attr(label)+'" src="'+attr(url)+'">','atlas-thumb',m):'<span>圖片待載入</span>')+'<figcaption>'+E(label)+'</figcaption>'+photoNote(p)+(edit?photoTextButton(p,m)+btn('cb-remove','移除','small',m):'')+'</figure>';
+ return '<figure>'+(url?btn('cb-view','<img loading="lazy" alt="'+attr(label)+'" src="'+attr(url)+'">','atlas-thumb',m):'<span class="atlas-pending">圖片待載入</span>')+'<figcaption>'+E(label)+'</figcaption>'+photoNote(p)+(edit?'<div class="atlas-actions">'+photoTextButton(p,m)+btn('cb-remove','移除','small',m)+'</div>':'')+'</figure>';
  }).join('')+'</div>':'<div class="otp-empty-group">尚無圖片</div>')+'</section>';
  }).join('');
 }
@@ -5594,23 +5632,66 @@ html[data-personal=christmas] #otp-portal .otp-flow-grid .otp-flow-mobile-label{
 #otp-portal #album-replays .album-head{margin-bottom:12px}
 #otp-portal .album-head button[hidden]{display:none!important}
 #otp-portal #album-replays .replay-cards:not(.rail-grid) .otp-pre{max-height:5.7em;overflow-y:auto}
-</style><style>#otp-portal #otp-main:has(>.atlas-section){display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-#otp-portal #otp-main:has(>.atlas-section)>:not(.atlas-section){flex:0 0 100%;min-width:0}
-#otp-portal #otp-main>.atlas-section{flex:1 1 var(--atlas-basis);min-width:0;max-width:100%;margin:0;container-type:inline-size}
-#otp-portal #otp-main>.atlas-section>.otp-category-heading{margin:0 0 8px;padding:8px 10px;gap:6px;flex-wrap:wrap;min-height:40px}
-#otp-portal .atlas-section .otp-group-tools{display:flex;flex-wrap:wrap;gap:4px}
-#otp-portal #otp-main .atlas-section .atlas-grid{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:8px;padding:0}
-#otp-portal #otp-main .atlas-grid figure{padding:9px 5px;line-height:1.4;background:var(--otp-panel);border-radius:9px}
+</style><style>#otp-portal #otp-main:has(>.atlas-section){display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#otp-portal #otp-main:has(>.atlas-section)>*{min-width:0}
+#otp-portal #otp-main>.atlas-section{
+ display:grid;grid-template-columns:clamp(138px,12vw,174px) minmax(0,1fr);gap:10px;
+ width:100%;max-width:100%;min-width:0;margin:0;align-items:stretch
+}
+#otp-portal #otp-main>.atlas-section>.otp-category-heading{
+ margin:0;min-height:48px;padding:12px;flex-direction:column;justify-content:center;
+ align-items:center;text-align:center;gap:10px;flex-wrap:nowrap
+}
+#otp-portal #otp-main .atlas-section .otp-category-heading>div:first-child{
+ align-items:center;justify-content:center;flex-direction:column;gap:6px;max-width:100%;overflow-wrap:anywhere
+}
+#otp-portal .atlas-section .otp-category-heading small{white-space:nowrap}
+#otp-portal #otp-main .atlas-section .otp-group-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+#otp-portal #otp-main .atlas-section .otp-group-tools button{margin:0;font-size:12px;padding:5px 8px}
+#otp-portal #otp-main .atlas-section .atlas-grid{
+ display:flex;flex-flow:row nowrap;gap:9px;padding:0;min-width:0;max-width:100%;
+ overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
+ scrollbar-width:thin;scrollbar-color:var(--otp-muted) transparent
+}
+#otp-portal #otp-main .atlas-grid figure{
+ box-sizing:border-box;flex:0 0 min(100%,clamp(136px,calc((100% - 45px)/6),192px));min-width:0;
+ display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start;
+ margin:0;padding:9px 7px;line-height:1.4;background:var(--otp-panel);border:1px solid var(--otp-line);border-radius:8px
+}
+#otp-portal #otp-main .atlas-grid figure:only-child{flex-basis:min(100%,236px)}
 #otp-portal #otp-main .atlas-grid .atlas-thumb,#otp-portal .cb-gallery .cb-thumb{padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0;align-items:center;justify-content:center}
-#otp-portal #otp-main .atlas-grid .atlas-thumb{width:100%;height:104px;max-width:220px}
+#otp-portal #otp-main .atlas-grid :is(.atlas-thumb,.atlas-pending){
+ display:flex;align-items:center;justify-content:center;width:100%;height:100px;min-width:0;flex:none;margin:0
+}
+#otp-portal #otp-main .atlas-grid .atlas-pending{font-size:13px;color:var(--otp-muted)}
 #otp-portal #otp-main .atlas-grid .atlas-thumb img,#otp-portal .cb-gallery .cb-thumb img{display:block;background:transparent;object-fit:contain;border:0;padding:0}
-#otp-portal #otp-main .atlas-grid figcaption{margin:6px 2px 4px;font-size:14px}
-#otp-portal #otp-main .atlas-grid figure>.small{display:inline-flex;font-size:12px;min-height:27px;padding:4px 6px;margin:2px}
-@container(min-width:300px){
-#otp-portal #otp-main .atlas-grid figure:only-child{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px 10px;padding:10px}
-#otp-portal #otp-main .atlas-grid figure:only-child>.atlas-thumb{grid-column:1;grid-row:1/4;height:88px}
-#otp-portal #otp-main .atlas-grid figure:only-child>:is(figcaption,.photo-note){grid-column:2/-1}
-#otp-portal #otp-main .atlas-grid figure:only-child>.small{grid-row:3;justify-self:start}
+#otp-portal #otp-main .atlas-grid .atlas-thumb img{width:100%;height:100%;border-radius:4px}
+#otp-portal #otp-main .atlas-grid figure:has(.atlas-thumb:hover,.atlas-thumb:focus-visible){border-color:var(--otp-brand)}
+#otp-portal #otp-main .atlas-grid figcaption{font-size:14px;line-height:1.45;margin:0;max-width:100%}
+#otp-portal #otp-main .atlas-grid .photo-note{font-size:13px;line-height:1.5;max-width:100%;margin:0;text-align:start}
+#otp-portal #otp-main .atlas-grid .atlas-actions{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:auto}
+#otp-portal #otp-main .atlas-grid .atlas-actions .small{display:inline-flex;font-size:12px;min-height:28px;padding:4px 6px;margin:0}
+#otp-portal #otp-main .atlas-section .otp-empty-group{grid-column:auto;align-self:center;padding:8px 12px}
+#otp-portal #otp-main .atlas-section .atlas-nav{display:flex;align-items:center;gap:5px}
+#otp-portal #otp-main .atlas-section .atlas-nav[hidden]{display:none}
+#otp-portal #otp-main .atlas-section .atlas-nav button{
+ font:inherit;font-size:12px;min-height:31px;line-height:1.4;font-weight:600;white-space:nowrap;
+ margin:0;padding:5px 8px;cursor:pointer;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px
+}
+#otp-portal #otp-main .atlas-nav button:disabled{opacity:.4;cursor:default}
+#otp-portal #otp-main .atlas-nav button:enabled:hover{background:#819cbf30}
+#otp-portal #otp-main .atlas-section :is(button,.atlas-grid):focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@media(max-width:760px){
+ #otp-portal #otp-main>.atlas-section{grid-template-columns:minmax(0,1fr);gap:7px}
+ #otp-portal #otp-main>.atlas-section>.otp-category-heading{padding:7px 10px;flex-flow:row wrap;gap:7px 10px;justify-content:space-between;min-height:39px}
+ #otp-portal #otp-main .atlas-section .otp-category-heading>div:first-child{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px}
+ #otp-portal #otp-main .atlas-section .otp-group-tools{order:2;justify-content:flex-start;flex-basis:100%}
+ #otp-portal #otp-main .atlas-grid figure{flex-basis:min(100%,clamp(128px,41vw,154px));padding:8px 5px}
+ #otp-portal #otp-main .atlas-grid :is(.atlas-thumb,.atlas-pending){height:90px}
+}
+@media print{
+ #otp-portal #otp-main .atlas-section .atlas-grid{flex-wrap:wrap;overflow:visible}
+ #otp-portal #otp-main .atlas-section .atlas-nav{display:none}
 }
 </style><style>
 #otpd-deputy-wave{display:block;position:fixed;right:0;top:48%;transform:translateY(-50%);width:min(10vw,9.2vh,104px);width:min(10vw,9.2dvh,104px);height:auto;max-width:none;max-height:none;z-index:392;pointer-events:none!important;user-select:none;touch-action:auto;margin:0;padding:0;box-shadow:none;border:0;background:transparent}
