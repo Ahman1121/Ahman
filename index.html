@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261228-04-new-year-2027"><meta name="otpd-note" content="2027 跨年夜景與煙火上線，可在「個人外觀」切換主題。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261228-05-overview-spacing"><meta name="otpd-note" content="調整跨年版警務總覽的文字間距，讓排序按鈕與在職人數分開顯示。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -6189,6 +6189,14 @@ html[data-personal=newyear] body :is(#otp-portal #otp-top,#app #topbar).ot-dock{
 html[data-personal=newyear] :is(#otp-portal #otp-main .otp-welcome,#app .main .hero,#app .main .kb-hero){
  background:linear-gradient(110deg,#192f59 0%,#1e2854 50%,#302c5a 100%)!important;
  border:1px solid #48537a;border-radius:12px;box-shadow:inset 0 1px #ffffff08;color:var(--ink)!important
+}
+html[data-personal=newyear] #otp-portal #otp-main .otp-welcome{padding:13px 18px}
+html[data-personal=newyear] #otp-portal .otp-editmode #otp-main .otp-welcome{flex-wrap:wrap;gap:12px}
+html[data-personal=newyear] #otp-portal .otp-editmode #otp-main .otp-welcome>div:first-child{
+ flex:1 1 260px;min-width:0;overflow-wrap:anywhere
+}
+html[data-personal=newyear] #otp-portal .otp-editmode #otp-main .otp-welcome>.otp-layout-controls{
+ position:static;flex:none;margin-inline-start:auto
 }
 html[data-personal=newyear] #app #main :is(.hero,.kb-hero){padding:14px clamp(14px,1.5vw,22px)!important}
 html[data-personal=newyear] #otp-portal #otp-main .ds-feature #pd-news .otp-category-heading{margin-top:0}
