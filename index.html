@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261230-01-weekly-bonus"><meta name="otpd-note" content="警務總覽新增每週獎金，實習課表移至實習管理，勤務 SOP 每項一排。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20261230-02-pursuit-grade"><meta name="otpd-note" content="警用車輛新增「高追」駕駛警階。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -3584,7 +3584,7 @@ function groupedRecords(type,records){
 }
 function groupControls(type,cat,idx,total){return !canEdit()?'':`<span class="otp-group-tools">${btn('move-group','↑','small',`data-type="${attr(type)}" data-group="${attr(cat)}" data-dir="-1" title="整個分類上移" ${idx===0?'disabled':''}`)}${btn('move-group','↓','small',`data-type="${attr(type)}" data-group="${attr(cat)}" data-dir="1" title="整個分類下移" ${idx===total-1?'disabled':''}`)}${btn('rename-group','✎ 改名','small',`data-type="${attr(type)}" data-group="${attr(cat)}"`)}${btn('remove-group','× 移除','small danger',`data-type="${attr(type)}" data-group="${attr(cat)}"`)}</span>`}
 function categoryHeader(type,cat,count,idx,total){if(noHeader(type,cat))return '';return `<div class="otp-category-heading"><div><strong>${E(cat)}</strong><small>${count} 筆資料</small></div>${groupControls(type,cat,idx,total)}${flexControls('group:'+type+':'+cat)}</div>${flexBody('group:'+type+':'+cat)}`}
-function groupedCards(type,items,draw){const groups=groupedRecords(type,items);return `<div class="otp-category-sections">${groups.map(([cat,rows],idx)=>`<section class="otp-category-section">${categoryHeader(type,cat,rows.length,idx,groups.length)}${type==='contraband'?gallery('cat:'+cat):''}<div class="otp-docgrid${type==='caseRules'?' cs-grid':''}">${rows.length?rows.map(x=>{const html=draw(x);if(!x.id)return html;const k='entry:'+type+':'+x.id;return html.trimEnd().replace(/<\/(div|article|section)>$/,end=>(extraTypes.includes(type)&&type!=='departments'?recordSections(x,type):'')+flexBody(k)+flexControls(k)+end)}).join(''):`<div class="otp-empty-group">此分類尚無資料，可按上方「新增」建立項目並填入這個分類。</div>`}</div></section>`).join('')}</div>`}
+function groupedCards(type,items,draw){const groups=groupedRecords(type,items);return `<div class="otp-category-sections">${groups.map(([cat,rows],idx)=>`<section class="otp-category-section">${categoryHeader(type,cat,rows.length,idx,groups.length)}${type==='contraband'?gallery('cat:'+cat):''}<div class="otp-docgrid${type==='caseRules'?' cs-grid':''}">${rows.length?rows.map(x=>{const html=draw(x);if(!x.id)return html;const k='entry:'+type+':'+x.id;return html.trimEnd().replace(/<\/(div|article|section)>$/,end=>(extraTypes.includes(type)&&type!=='departments'?recordSections(x,type):'')+flexBody(k)+flexControls(k)+end)}).join(''):`<div class="otp-empty-group">${type==='vehicleCatalog'?(canEdit()?'請按上方「新增警車」，並選擇此駕駛警階。':'尚未新增車輛。'):'此分類尚無資料，可按上方「新增」建立項目並填入這個分類。'}</div>`}</div></section>`).join('')}</div>`}
 function groupingToolbar(type,show=true){return canEdit()&&show?`<div class="otp-category-toolbar"><span>✦ 分組與排列</span>${btn('add-group','＋ 新增分類','small',`data-type="${attr(type)}"`)}${noHeader(type,'未分類')?btn('restore-unsorted','復原未分類標題','small','data-type="'+attr(type)+'"'):''}<small>按分類標題旁的 ↑ ↓ 移動整組；點資料的「編輯」可更換分類。所有變更需按雲端儲存。</small></div>`:''}
 function groupMovesOnRow(type,record){return !canEdit()?'':`<span class="otp-group-rowmoves">${btn('move-record-group','↑','small',`data-type="${attr(type)}" data-id="${attr(record.id)}" data-dir="-1" title="在此分類內上移"`)}${btn('move-record-group','↓','small',`data-type="${attr(type)}" data-id="${attr(record.id)}" data-dir="1" title="在此分類內下移"`)}</span>`}
 function moveGroupCategory(type,cat,dir){if(!canEdit()||!(type in OTP_GROUP_LABELS))return;const cats=[...new Set([...groupOrders(type),...L(st.data[type]).map(x=>groupKeyFor(type,x))])];const a=cats.indexOf(cat),b=a+dir;if(a<0||b<0||b>=cats.length)return;[cats[a],cats[b]]=[cats[b],cats[a]];st.data.portalUi.groupOrders[type]=cats;markDirty('移動'+OTP_GROUP_LABELS[type]+'分類：'+cat);renderContent()}
@@ -4904,7 +4904,14 @@ const fleetSeed=[
 ];
 function prepareFleet(){
  const ui=st.data.portalUi??={};
- if(ui.rankFleetV1)return;
+ if(!ui.rankFleetV1)seedFleet(ui);
+ // 只補一次高追分類，保留管理員之後的更名、移除和排序。
+ if(ui.pursuitFleetV1)return;
+ const grades=groupOrders('vehicleCatalog');
+ if(!grades.includes('高追'))ui.groupOrders.vehicleCatalog=[...grades,'高追'];
+ ui.pursuitFleetV1=true;
+}
+function seedFleet(ui){
  const old=L(st.data.vehicleCatalog).slice();
  const norm=v=>String(v||'').toLowerCase().replace(/[\s()（）-]/g,'');
  const rows=fleetSeed.map(([rank,name,english,code])=>{
