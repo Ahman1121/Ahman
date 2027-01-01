@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" style="--primary: #1b3949; --primary2: #294c5b; --accent: #5d939e; --paper: #f5f7f5; --card: #ffffff; --ink: #243943; --border: #dfe8e8; --font: Inter,-apple-system,BlinkMacSystemFont,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,sans-serif; --cols: 3;"><head>
-<meta charset="utf-8"><meta name="otpd-build" content="20261230-02-pursuit-grade"><meta name="otpd-note" content="警用車輛新增「高追」駕駛警階。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="otpd-build" content="20270101-01-replay-once"><meta name="otpd-note" content="精彩重播改為每支影片在同一瀏覽器只自動播放一次，隨時可手動重看。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Town Police 系統教學 | Ahman</title>
 <meta name="theme-color" content="#1b3949">
 <style>
@@ -2121,6 +2121,39 @@ function openSiteSetting(fn){
  clipBox.querySelector('header b').textContent='OLD TOWN PD';
  clipBox.insertAdjacentHTML('beforeend','<p class="clipText">請使用教學管理員帳號登入後再操作。</p>');
 }
+// Only the automatic entry player uses this browser-local marker.
+// Use the canonical YouTube ID or Storage object, never a title, date or temporary token.
+async function entryReplayKey(source){
+ const u=new URL(clipSource(source).url);
+ u.hash='';
+ if(u.origin===CLOUD_URL&&u.pathname.startsWith('/storage/v1/object/'))u.search='';
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.href));
+ return 'otpd:entry-replay:v1:'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function showEntryReplay(row,key,seq){
+ const attempt=()=>{
+  if(entryDone||seq!==clipRequest||edit||pageRoutes.read().guide)return;
+  const other=document.querySelector('dialog[open]');
+  if(other){other.addEventListener('close',show,{once:true});return}
+  const auth=$('cloudAuthModal');
+  if(!auth.classList.contains('hidden')){
+   const watch=new MutationObserver(()=>{watch.disconnect();show()});
+   watch.observe(auth,{attributes:true,attributeFilter:['class']});return;
+  }
+  // Claim before setting the media URL, even when the user closes the player immediately.
+  try{
+   if(localStorage.getItem(key)!==null)return;
+   localStorage.setItem(key,'1');
+  }catch{return} // With storage blocked, leave playback to the manual button.
+  entryDone=true;
+  clipPlay(row);
+ };
+ const show=()=>{
+  if(navigator.locks?.request)return navigator.locks.request(key,attempt).catch(()=>{});
+  attempt();
+ };
+ show();
+}
 let entryDone=false;
 async function loadEntryReplay(){
  const seq=clipRequest;
@@ -2128,21 +2161,14 @@ async function loadEntryReplay(){
   if(entryDone||seq!==clipRequest)return;
   try{
    const res=await fetch(CLOUD_URL+'/rest/v1/otpd_daily_clip?select=title,source,description,visible&id=eq.1&visible=eq.true&limit=1',{headers:{apikey:CLOUD_KEY},cache:'no-store'});
+   if(res.status===402)return;
    if(!res.ok)throw Error('HTTP '+res.status);
    const [row]=await res.json();
    if(!row?.visible||seq!==clipRequest||entryDone)return;
-   clipSource(row.source);
-   const show=()=>{
-    if(entryDone||seq!==clipRequest||edit)return;
-    const other=document.querySelector('dialog[open]');
-    if(other){other.addEventListener('close',show,{once:true});return}
-    if(!$('cloudAuthModal').classList.contains('hidden')){
-     const watch=new MutationObserver(()=>{watch.disconnect();show()});
-     watch.observe($('cloudAuthModal'),{attributes:true,attributeFilter:['class']});return;
-    }
-    entryDone=true;clipPlay(row);
-   };
-   show();return;
+   if(!window.crypto?.subtle)return;
+   const key=await entryReplayKey(row.source);
+   showEntryReplay(row,key,seq);
+   return;
   }catch(err){
    if(attempt===0)await new Promise(r=>setTimeout(r,1200));
    else console.warn('精彩重播未能自動載入',err.message);
@@ -2277,7 +2303,7 @@ async function clipManage(){
  const query=clipRow?table.update(patch).eq('id',1).eq('updated_at',clipRow.updated_at):table.insert({...patch,id:1});
  const result=await query.select('*').maybeSingle();if(result.error)throw result.error;
  if(!result.data)throw Error('影片已由其他管理員更新，請重新開啟管理畫面。');
- clipRow=result.data;window.dispatchEvent(new CustomEvent('pd-save-complete',{detail:{type:'clip',value:Date.parse(clipRow.updated_at)}}));window.dispatchEvent(new Event('pd-content-saved'));renderTop();clipBusy=false;clipClose();toast(off?'已暫停展示':'已發布，重新進站即可看到影片');
+ clipRow=result.data;window.dispatchEvent(new CustomEvent('pd-save-complete',{detail:{type:'clip',value:Date.parse(clipRow.updated_at)}}));window.dispatchEvent(new Event('pd-content-saved'));renderTop();clipBusy=false;clipClose();toast(off?'已暫停展示':'已發布，可從「精彩重播」查看影片');
  }catch(e){msg.textContent='未完成：'+e.message}
  finally{fields.movie.disabled=false;clipBusy=false;clipBox.querySelectorAll('button').forEach(b=>b.disabled=false);lock(false)}
  }
@@ -3014,7 +3040,14 @@ function render(){
  $('otp-container').innerHTML=markup;
  if(st.ready){OTDesk.side($('otp-container').querySelector('.otp-side'),canEdit());renderHeader();renderContent();renderInspector();decorateHeaderTexts()}
 }
-function gate(title,body,showLogin){return `<div style="min-height:100vh;display:grid;place-items:center;padding:25px"><div class="otp-card" style="max-width:560px;padding:34px;width:100%;text-align:center"><div style="font-size:38px;margin-bottom:12px">✦</div><div class="otp-docmeta">OLD TOWN POLICE • PUBLIC PORTAL</div><h2 style="font-size:23px;margin:14px 0">${E(title)}</h2><p>${E(body)}</p>${st.error?`<div class="otp-notice danger">${E(st.error)}</div>`:''}<div class="otp-actions" style="justify-content:center;margin-top:20px"><button class="otp-btn primary" data-otp="reload-auth">↻ 重新連線</button>${showLogin?'<button class="otp-btn" data-otp="login">🔒 管理員登入</button>':''}<button class="otp-btn" data-otp="training">返回系統教學</button></div><p class="otp-muteline" style="margin-top:16px">一般警員不需要登入；若出現這個畫面，請管理員先檢查 SQL 公開唯讀權限與網路連線。</p></div></div>`}
+function gate(title,body,showLogin){
+ const quota=/exceed_(?:cached_)?egress_quota/i.test(body);
+ const hint=quota?'管理員可在 Supabase 的 Usage 頁面查看流量用量與計費週期。':'一般警員不需要登入；若出現這個畫面，請管理員先檢查 SQL 公開唯讀權限與網路連線。';
+ if(quota){
+  title='警務資料暫時無法讀取';
+  body='雲端服務本期的下載流量已達上限。無需登入，服務恢復後請按「重新連線」。';
+ }
+ return `<div style="min-height:100vh;display:grid;place-items:center;padding:25px"><div class="otp-card" style="max-width:560px;padding:34px;width:100%;text-align:center"><div style="font-size:38px;margin-bottom:12px">✦</div><div class="otp-docmeta">OLD TOWN POLICE • PUBLIC PORTAL</div><h2 style="font-size:23px;margin:14px 0">${E(title)}</h2><p>${E(body)}</p><div class="otp-actions" style="justify-content:center;margin-top:20px"><button class="otp-btn primary" data-otp="reload-auth">↻ 重新連線</button>${showLogin?'<button class="otp-btn" data-otp="login">🔒 管理員登入</button>':''}<button class="otp-btn" data-otp="training">返回系統教學</button></div><p class="otp-muteline" style="margin-top:16px">${E(hint)}</p></div></div>`}
 
 // Visual site editor: static text can be changed without changing the business data underneath.
 function decorateHeaderTexts(){if(!canEdit())return;const header=$('otp-top');if(!header)return;header.querySelectorAll('[data-otp-edittext]').forEach(n=>n.classList.add('otp-editable-text'))}
@@ -3163,7 +3196,10 @@ window.addEventListener('hashchange',()=>setTimeout(refreshGuideRef,150));
 window.addEventListener('otpd-auth-changed',()=>setTimeout(refreshGuideRef,300));
 if(typeof location.protocol==='string')setTimeout(refreshGuideRef,1600);
 
+let replayCovers=null;
+function stopReplayCovers(){replayCovers?.disconnect();replayCovers=null}
 async function replayPage(target,recover=false){
+ stopReplayCovers();
  const admin=!!authAPI()?.isAdmin?.();
  recover=admin&&recover;
  target.innerHTML='<section class="otp-card replay-library"><div class="album-head"><div><h2>'+(recover?'找回舊片':'精彩重播')+'</h2><small>'+(recover?'僅管理員可見，確認影片後再加入。':'依發布時間排列，點選影片即可播放。')+'</small></div><div class="otp-actions">'+''+'</div></div><input class="otp-input" type="search" placeholder="搜尋影片標題、說明或日期" aria-label="搜尋重播"><p class="otp-muteline" role="status">正在讀取影片…</p><div class="replay-cards"></div></section>';
@@ -3203,6 +3239,13 @@ async function replayPage(target,recover=false){
  const date=x=>new Date(x.published_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'});
  let matches=[],shown=0;
  const more=action(root,'載入更多',draw);
+ // The horizontal archive only needs a preview for cards that have come into view.
+ const covers=replayCovers=window.IntersectionObserver?new IntersectionObserver(entries=>{
+  for(const {target:v,isIntersecting} of entries){
+   if(!isIntersecting||!v.isConnected||!v.dataset.preview)continue;
+   covers.unobserve(v);v.src=v.dataset.preview;delete v.dataset.preview;
+  }
+ }):null;
  function draw(){
  for(const x of matches.slice(shown,shown+12)){
  const card=document.createElement('article');card.innerHTML='<button type="button" class="replay-cover"><span>▶</span></button><div class="replay-info"><small></small><h3></h3><div class="otp-pre"></div></div>';
@@ -3214,7 +3257,9 @@ async function replayPage(target,recover=false){
  try{
  const url=new URL(x.source);
  if(url.protocol==='https:'&&/\.(mp4|webm)$/i.test(url.pathname)&&url.origin===new URL(db.storage.from('otpd-daily-clips').getPublicUrl('x').data.publicUrl).origin){
- const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=x.source+'#t=0.2';cover.prepend(v)
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';cover.prepend(v);
+ const preview=x.source+'#t=0.2';
+ if(covers){v.dataset.preview=preview;covers.observe(v)}else v.src=preview;
  }
  }catch{}
  if(admin&&current!==x.source)action(info,recover?'加入重播':x.visible?'隱藏影片':'重新公開',async e=>{
@@ -3237,12 +3282,12 @@ async function replayPage(target,recover=false){
  function filter(){
  const q=search.value.trim().toLowerCase();
  matches=rows.filter(x=>[x.title,x.description,date(x)].join(' ').toLowerCase().includes(q));
- grid.replaceChildren();grid.scrollLeft=0;shown=0;msg.textContent=matches.length?'共 '+matches.length+' 支影片':q?'找不到符合的影片':recover?'沒有其他可找回的影片':'目前沒有公開重播';draw()
+ covers?.disconnect();grid.replaceChildren();grid.scrollLeft=0;shown=0;msg.textContent=matches.length?'共 '+matches.length+' 支影片':q?'找不到符合的影片':recover?'沒有其他可找回的影片':'目前沒有公開重播';draw()
  }
  search.oninput=filter;filter()
 }
 
-function renderContent(){const target=$('otp-main');if(!target)return;if(!st.admin&&st.tab==='settings')st.tab='dashboard';target.classList.remove('navy-home','ds-home');const v=st.tab;albumState=null;
+function renderContent(){const target=$('otp-main');if(!target)return;if(!st.admin&&st.tab==='settings')st.tab='dashboard';target.classList.remove('navy-home','ds-home');const v=st.tab;albumState=null;stopReplayCovers();
  if(v==='photos'){
  target.innerHTML=albumSection(true)+'<div id="album-replays"></div>';
  mountAlbum(true);replayPage($('album-replays'));
